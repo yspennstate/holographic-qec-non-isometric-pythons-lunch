@@ -1,0 +1,959 @@
+\documentclass[11pt,a4paper]{article}
+
+\pdfgentounicode=1
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{microtype}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Exact Holographic Quantum Error Correction, Non-Isometric Black-Hole Interior Codes, Python's Lunch Bottleneck Complexity, and Approximate Covariant Recovery},
+  pdfauthor={Yitzchak Shmalo}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\NN}{\mathcal{N}}
+\newcommand{\RR}{\mathcal{R}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\ZZ}{\mathcal{Z}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Cay}{d_{\mathrm{Cay}}}
+
+\title{\textbf{Exact Holographic Quantum Error Correction, Non-Isometric Black-Hole Interior Codes, Python's Lunch Bottleneck Complexity, and Approximate Covariant Recovery}}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present five quantitative results on holographic quantum error correction, black-hole interior encoding, Python's Lunch decoding complexity, and covariant approximate recovery, clarifying their relation to prior work. First, building on Pastawski--Yoshida--Harlow--Preskill and Harlow, we derive the discrete Gauss--Bonnet $\{5,4\}$ identity $B_r = v_1(r) - v_3(r) - 4$ and vertex-complete rate $1/\sqrt{3}$. Second, in random tensor networks we prove a Cayley level-set finite-$\chi$ cut-gap bound $O(\chi^{-\Delta_{\mathrm{cut}}})$ and evaluate the exact real-$\alpha$ Marchenko--Pastur Catalan R\'enyi dispersion. Third, for Haar post-selected non-isometric interior codes we identify the exact $\mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$ law and finite-$d_P$ binary-KL Chernoff bound. Fourth, applying Wachter's Jacobi limit law to Python's Lunch truncations yields an exact $(1 - r_{\mathrm{PL}})^{-1}$ capacity-saturation condition-number divergence with explicit $O(e^{\Delta A_{\mathrm{PL}}/2})$ oblivious amplitude amplification and $\Omega(e^{\Delta A_{\mathrm{PL}}/2})$ preimage-search bounds. Fifth, we give an elementary Uhlmann--Stinespring proof of the Zhou--Liu--Jiang $U(1)$-covariant erasure floor and next-order Dicke-code coefficient.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+The anti-de Sitter/conformal field theory (AdS/CFT) correspondence~\cite{Maldacena98} relates gravitational dynamics in an asymptotically AdS bulk to a lower-dimensional quantum field theory on its conformal boundary. In this duality, boundary entanglement entropies obey the Ryu--Takayanagi area law~\cite{RyuTakayanagi06}, its Faulkner--Lewkowycz--Maldacena bulk-entropy correction~\cite{FaulknerLewkowyczMaldacena13}, and the Engelhardt--Wall quantum extremal surface (QES) prescription~\cite{EngelhardtWall15}, while bulk and boundary relative entropies coincide by the Jafferis--Lewkowycz--Maldacena--Suh (JLMS) identity~\cite{JafferisLewkowyczMaldacenaSuh16}. Almheiri, Dong, and Harlow~\cite{AlmheiriDongHarlow15} demonstrated that bulk locality and radial commutativity are paradoxical as literal operator identities yet hold consistently when the bulk effective field theory is embedded as a quantum error-correcting code subspace inside the boundary Hilbert space~\cite{LaflammeMiquelPazZurek96,BennettDiVincenzoSmolinWootters96,KnillLaflamme97,CleveGottesmanLo99}.
+
+Four structural developments have shaped the mathematical theory of holographic codes and black-hole interiors:
+\begin{enumerate}
+\item \emph{Exact tensor-network codes and operator-algebra QEC:} Pastawski, Yoshida, Harlow, and Preskill~\cite{PastawskiYoshidaHarlowPreskill15} constructed explicit hyperbolic pentagon codes from perfect tensors (extended in~\cite{YangHaydenQi16}), while Dong--Harlow--Wall~\cite{DongHarlowWall16} and Harlow~\cite{Harlow17} proved that exact entanglement-wedge reconstruction is equivalent to an algebraic Ryu--Takayanagi decomposition with exact bulk--boundary relative entropy equality.
+\item \emph{Random tensor networks and phase-transition non-flatness:} Hayden et al.~\cite{HaydenNezamiQiThomasWalterYang16} mapped Haar-random tensor networks (RTNs) to classical spin models via Weingarten calculus~\cite{CollinsSniady06}. Away from phase transitions the spectrum is nearly flat, whereas at degenerate minimal cuts the leading corrections to the QES prescription exhibit $O(1)$ R\'enyi non-flatness~\cite{AkersPenington21,AkersPenington22}.
+\item \emph{Black-hole interiors, non-isometric codes, and Python's Lunch complexity:} The Bekenstein--Hawking entropy~\cite{Bekenstein73,Hawking75}, Page's entanglement curve~\cite{Page93}, Hayden--Preskill decoding~\cite{HaydenPreskill07}, and the island QES transition~\cite{AlmheiriEngelhardtMarolfMaxfield19,Penington20} reveal that after the Page time the effective interior Hilbert space has dimension far larger than $e^{S_{\mathrm{bh}}}$. Akers, Engelhardt, Harlow, Penington, and Vardhan~\cite{AkersEngelhardtHarlowPeningtonVardhan22} resolved this dimension mismatch via non-isometric post-selected holographic maps, while Stanford--Susskind~\cite{StanfordSusskind14}, Susskind~\cite{Susskind16}, Brown--Gharibyan--Penington--Susskind~\cite{BrownGharibyanPeningtonSusskind20}, and Engelhardt--Penington--Shahbazi-Moghaddam~\cite{EngelhardtPeningtonShahbaziMoghaddam22} connected non-minimal extremal constrictions (``Python's Lunches'') to exponential decoding complexity via oblivious amplitude amplification~\cite{BrassardHoyerMoscaTapp02} and black-box query lower bounds~\cite{BennettBernsteinBrassardVazirani97}.
+\item \emph{Approximate universal recovery and continuous-symmetry obstructions:} Approximate holographic reconstruction from small JLMS deficits relies on Petz's sufficiency map~\cite{Petz88}, its universal rotated extension by Fawzi--Renner~\cite{FawziRenner15} and Junge--Renner--Sutter--Wilde--Winter~\cite{JungeRennerSutterWildeWinter18} (see also~\cite{BertaFawziTomamichel16,Sutter18,CotlerHaydenPeningtonSaltonSwingleWalter19}), and the information--disturbance continuity of Stinespring dilations~\cite{KretschmannSchlingemannWerner08}. At the same time, the Eastin--Knill theorem~\cite{EastinKnill09} forbids exact erasure codes with transversal continuous symmetries, leading to quantitative approximate covariant QEC floors~\cite{FaistNezamiAlbertSaltonPastawskiHaydenPreskill20,WoodsAlhambra20,KubicaDD21,ZhouLiuJiang21} (and near-optimal random covariant constructions~\cite{KongLiu22}).
+\end{enumerate}
+
+\paragraph{Context and new contributions.}
+Building on these foundational works, we organize five self-contained quantitative theorems and explicitly distinguish prior results from our new contributions:
+\begin{itemize}
+\item \emph{Perfect-tensor pushing and new discrete Gauss--Bonnet $\{5,4\}$ rate (\cref{lem:perfect_push,thm:happy_rt_jlms,cor:gauss_bonnet_54}):} For completeness we give a short self-contained dual-isometric pushing proof of the Harlow decomposition, exact R\'enyi flatness $S_\alpha(\rho_A) = |\gamma_A|\ln d + S_\alpha(\rho_a)$, and JLMS equality $D(\rho_A\|\sigma_A) = D(\rho_a\|\sigma_a)$ established in~\cite{PastawskiYoshidaHarlowPreskill15,Harlow17}. Our new combinatorial result (\cref{cor:gauss_bonnet_54}) is the exact discrete Gauss--Bonnet identity $B = v_1 - v_3 - 4$ for simply connected $\{5,4\}$ patches, yielding the unimodular inflation matrix $\bigl(\begin{smallmatrix} 3 & 1 \\ 2 & 1 \end{smallmatrix}\bigr)$ and exact vertex-complete encoding rate $1/\sqrt{3}$ (exceeding the edge-layer HaPPY rate $1/\sqrt{5}$ of~\cite{PastawskiYoshidaHarlowPreskill15}).
+\item \emph{Explicit finite-$\chi$ Cayley cut-gap bound and real-$\alpha$ Catalan R\'enyi dispersion (\cref{thm:rtn_ising,cor:catalan_mp}):} Recalling the $S_n$ Ising representation of~\cite{HaydenNezamiQiThomasWalterYang16} and Page's $r/2$ deficit~\cite{Page93}, we prove via Cayley level-set cuts that every non-ground-state spin configuration pays at least $\Delta_{\mathrm{cut}}$ extra energy, giving an explicit non-asymptotic finite-$\chi$ bound $|S_n^{\mathrm{ann}}(\rho_A) - W_{\min}\ln\chi| \le \frac{n!^{|V_G|}-1}{n-1}\chi^{-\min(\Delta_{\mathrm{cut}},W_{\mathrm{isol}})}$ for all integers $n \ge 2$. At a degenerate cut $d_A = d_{\bar{A}} = d$, we evaluate the closed-form real-$\alpha$ Marchenko--Pastur R\'enyi deficit $\frac{1}{\alpha-1}\ln\bigl(4^\alpha\Gamma(\alpha+\tfrac{1}{2})/(\sqrt{\pi}\Gamma(\alpha+2))\bigr)$ (reducing to $\frac{1}{k-1}\ln C_k$ at every integer $k \ge 2$, $\frac{1}{2}$ at $\alpha \to 1$, and $\ln 4$ at $\alpha \to \infty$).
+\item \emph{Exact $\mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$ law and finite-$d_P$ binary-KL Chernoff compression (\cref{thm:noniso_beta}):} For the Haar post-selected non-isometric interior code and macroscopic null space of~\cite{AkersEngelhardtHarlowPeningtonVardhan22}, we identify the exact finite-dimensional law $\|V|\psi\rangle\|^2/d_P \sim \mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$, derive the finite-$d_P$ binary-KL Chernoff tail $\exp(-d_{\mathrm{eff}}\DKL(d_P^{-1}\|(1\pm\varepsilon)d_P^{-1}))$ uniformly sharpening the universal Gamma limit, and deduce explicit complex Johnson--Lindenstrauss compression for finite sets $|\mathcal{S}| \le \frac{1}{2}\sqrt{\delta}\exp(d_{\mathrm{bh}}\varepsilon^2/24)$ with high probability.
+\item \emph{Python's Lunch QES capacity blow-up and explicit $e^{\Delta A_{\mathrm{PL}}/2}$ query bounds (\cref{lem:jacobi_pl,thm:pythons_lunch_complexity}):} Applying Wachter's classic Jacobi/MANOVA limit law~\cite{Wachter80} (the free multiplicative convolution of projections) to Python's Lunch truncations, we prove an exact $(1 - d_{\mathrm{in}}/d_{\mathrm{app}})^{-1}$ condition-number divergence at QES capacity saturation for $q_{\mathrm{PL}} < \frac{1}{2}$. Pairing the Python's Lunch framework~\cite{BrownGharibyanPeningtonSusskind20,EngelhardtPeningtonShahbaziMoghaddam22} with oblivious amplitude amplification~\cite{BrassardHoyerMoscaTapp02} and the BBBV hybrid method~\cite{BennettBernsteinBrassardVazirani97}, we give an explicit non-asymptotic $\eta$-tolerance fidelity bound~\eqref{eq:oaa_fidelity} at $Q_{\mathrm{OAA}} = \lfloor \frac{\pi}{4}e^{\Delta A_{\mathrm{PL}}/2}\rfloor$ and an explicit subspace-adversary lower bound~\eqref{eq:bbbv_lower} for unstructured preimage search.
+\item \emph{Elementary Uhlmann--Stinespring proof of the Zhou--Liu--Jiang $U(1)$-covariant floor and exact Dicke expansion (\cref{thm:petz_covariant,cor:dicke_sharp}):} Alongside the universal twirled Petz guarantee~\cite{JungeRennerSutterWildeWinter18,CotlerHaydenPeningtonSaltonSwingleWalter19}, we give a short self-contained Uhlmann--Stinespring and $Z_R$-dephasing proof of the constant-sharp $U(1)$-covariant single-erasure floor $\sum_{j=1}^n \Delta Q_j\,\varepsilon_j \ge \Delta Q_{\mathrm{bulk}}/2$ first established (together with its saturation by two-Dicke-state codes) by Zhou, Liu, and Jiang~\cite{ZhouLiuJiang21} (see also~\cite{FaistNezamiAlbertSaltonPastawskiHaydenPreskill20,KubicaDD21}), and compute the exact next-order coefficient in the balanced Dicke expansion $\varepsilon_{\mathrm{ent}}^{\mathrm{Dicke}} = \frac{\Delta Q}{2n}\bigl(1 + \frac{(\Delta Q)^2}{8n^2} + O(n^{-4})\bigr)$.
+\end{itemize}
+
+All proofs in Sections~\ref{sec:happy}--\ref{sec:petz_covariant} are purely analytical. Section~\ref{sec:numerics} summarizes independent 60-digit interval-arithmetic (\texttt{python-flint}) and exact finite-dimensional quantum-information verifications generating all fourteen figures. Section~\ref{sec:open} presents four open problems.
+
+\section{Exact Perfect-Tensor Hyperbolic Codes and Discrete Gauss--Bonnet Rate}\label{sec:happy}
+
+Let \leavevmode\phantomsection\label{nt:dimd}$d \ge 2$ be a local Hilbert-space dimension and let $m \ge 2$ be an integer. A normalized $2m$-party tensor state $|T\rangle \in (\C^d)^{\otimes 2m}$ is a \emph{perfect tensor}~\cite{PastawskiYoshidaHarlowPreskill15} if for every bipartition $S \sqcup S^c = \{1, \dots, 2m\}$ with $|S| \le m$, the reshaped linear map $M_S : (\C^d)^{\otimes |S|} \to (\C^d)^{\otimes (2m-|S|)}$ satisfies
+\begin{equation}\label{eq:perfect_def}
+d^{|S|}\, M_S^\dagger M_S = I_{d^{|S|}},
+\end{equation}
+so that $d^{|S|/2} M_S$ is an exact isometry (and unitary whenever $|S| = m$). For $d = 2$ and $m = 3$, the $6$-qubit perfect tensor $T_6$ is the unique stabilizer state of the $[[6,0,4]]_2$ code obtained by purifying the $[[5,1,3]]_2$ code~\cite{LaflammeMiquelPazZurek96}.
+
+Consider a finite planar tensor network \leavevmode\phantomsection\label{nt:network}$\NN = (V_{\NN}, E_{\NN})$ whose vertices $x \in V_{\NN}$ each carry a $2m$-leg perfect tensor with one uncontracted bulk leg in $\HH_{\mathrm{bulk},x} \cong \C^d$ and $2m - 1$ planar legs (either contracted along internal edges of $E_{\NN}$ or left open on the boundary $\partial\NN$), normalized so that the contracted bulk-to-boundary map \leavevmode\phantomsection\label{nt:Vhappy}$V : \HH_{\mathrm{bulk}} \to \HH_{\partial\NN}$ (with $\HH_{\mathrm{bulk}} := \bigotimes_{x \in V_{\NN}} \HH_{\mathrm{bulk},x}$) is an exact isometry $V^\dagger V = I_{\HH_{\mathrm{bulk}}}$. Given a boundary region \leavevmode\phantomsection\label{nt:bdyA}$A \subseteq \partial\NN$ with complement $\bar{A} := \partial\NN \setminus A$, the \emph{greedy algorithm} starts from the boundary frontier $\gamma^{(0)} = A$ and iteratively absorbs any vertex $x \in V_{\NN}$ that has at least $m$ planar legs in the current frontier, replacing those legs by the remaining $\le m - 1$ planar legs of $x$. The terminating vertex set is the \emph{greedy entanglement wedge} \leavevmode\phantomsection\label{nt:wedge}$\mathcal{W}(A) \subseteq V_{\NN}$, and its terminating edge cut is the \emph{greedy cut} $\gamma_A$.
+
+\begin{lemma}[Exact dual-isometric pushing and Harlow decomposition]\label{lem:perfect_push}
+Suppose $A \subseteq \partial\NN$ and its complement $\bar{A}$ have zero causal shadow, meaning $V_{\NN} = \mathcal{W}(A) \sqcup \mathcal{W}(\bar{A})$ and $\gamma_A = \gamma_{\bar{A}}$. Let $a := \mathcal{W}(A)$, $\bar{a} := \mathcal{W}(\bar{A})$, \leavevmode\phantomsection\label{nt:Hspaces}$\HH_a := \bigotimes_{x \in a}\HH_{\mathrm{bulk},x}$, $\HH_{\bar{a}} := \bigotimes_{x \in \bar{a}}\HH_{\mathrm{bulk},x}$, and $\HH_{\gamma_A} := (\C^d)^{\otimes |\gamma_A|}$. Then there exist exact isometries \leavevmode\phantomsection\label{nt:WA}$W_A : \HH_a \otimes \HH_{\gamma_A} \to \HH_A$ and $W_{\bar{A}} : \HH_{\bar{a}} \otimes \HH_{\gamma_A} \to \HH_{\bar{A}}$ such that for every pure bulk state $|\psi\rangle \in \HH_a \otimes \HH_{\bar{a}}$,
+\begin{equation}\label{eq:harlow_decomp}
+V |\psi\rangle = (W_A \otimes W_{\bar{A}})\bigl(|\psi\rangle_{a\bar{a}} \otimes |\chi_\gamma\rangle_{\gamma_A \gamma_{\bar{A}}}\bigr), \qquad |\chi_\gamma\rangle = \bigotimes_{e \in \gamma_A} \frac{1}{\sqrt{d}} \sum_{j=0}^{d-1} |j\rangle_{e,A} \otimes |j\rangle_{e,\bar{A}},
+\end{equation}
+up to a global phase absorbed into $W_A$. Equivalently, extending $W_A, W_{\bar{A}}$ to local unitaries $U_A \in U(\HH_A)$ and $U_{\bar{A}} \in U(\HH_{\bar{A}})$ embeds $\HH_a \otimes \HH_{\gamma_A} \hookrightarrow \HH_A$ and $\HH_{\bar{a}} \otimes \HH_{\gamma_A} \hookrightarrow \HH_{\bar{A}}$ with the $|\gamma_A|$-bond maximally entangled state $|\chi_\gamma\rangle$ across the cut.
+\end{lemma}
+
+\begin{proof}
+Enumerate the vertices absorbed by the greedy algorithm from $A$ as $x_1, \dots, x_K$ in absorption order, with frontier cuts $A = \gamma^{(0)}, \gamma^{(1)}, \dots, \gamma^{(K)} = \gamma_A$. At step $t \in \{1, \dots, K\}$, vertex $x_t$ has $k_t \ge m$ planar legs in $\gamma^{(t-1)}$ and $r_t = 2m - 1 - k_t \le m - 1$ planar legs in $\gamma^{(t)}$ together with $1$ bulk leg $b_{x_t}$. Since $r_t + 1 \le m$, the perfection identity~\eqref{eq:perfect_def} ensures that the tensor at $x_t$, rescaled by $d^{(r_t+1)/2}$, defines an exact isometry
+\[
+w_t : \HH_{\mathrm{bulk}, x_t} \otimes (\C^d)^{\otimes r_t} \longrightarrow (\C^d)^{\otimes k_t}.
+\]
+Acting by $w_t$ on the $r_t$ cut legs and identity on $\gamma^{(t)} \setminus \mathrm{legs}(x_t)$ defines an exact isometry $\widetilde{W}_t : \HH_{\mathrm{bulk}, x_t} \otimes \HH_{\gamma^{(t)}} \to \HH_{\gamma^{(t-1)}}$. Composing in reverse order yields the exact isometry
+\[
+W_A := \widetilde{W}_1 \circ \widetilde{W}_2 \circ \cdots \circ \widetilde{W}_K : \HH_a \otimes \HH_{\gamma_A} \longrightarrow \HH_A.
+\]
+Running the identical construction on $\bar{A}$ through $\mathcal{W}(\bar{A})$ produces the exact isometry $W_{\bar{A}} : \HH_{\bar{a}} \otimes \HH_{\gamma_{\bar{A}}} \to \HH_{\bar{A}}$, where $\gamma_{\bar{A}} = \gamma_A$ consists of the identical set of internal edges. Contracting each edge $e \in \gamma_A$ between $\mathcal{W}(A)$ and $\mathcal{W}(\bar{A})$ identifies its two half-edges via the unnormalized maximally entangled state $\sum_{j=0}^{d-1} |j\rangle_{e,A} \otimes |j\rangle_{e,\bar{A}} = \sqrt{d}\,|\Phi^+\rangle_e$. Hence there exists a nonzero scalar $c_{\NN} \in \C$ (the product of all tensor and edge normalization factors) such that
+\[
+V |\psi\rangle = c_{\NN}\,(W_A \otimes W_{\bar{A}})\bigl(|\psi\rangle_{a\bar{a}} \otimes |\chi_\gamma\rangle_{\gamma_A \gamma_{\bar{A}}}\bigr)
+\]
+for every $|\psi\rangle \in \HH_{\mathrm{bulk}}$. Since $V$, $W_A$, and $W_{\bar{A}}$ are exact isometries and $\||\chi_\gamma\rangle\| = 1$, taking squared norms yields $|c_{\NN}|^2 \||\psi\rangle\|^2 = \||\psi\rangle\|^2$, so $|c_{\NN}| = 1$. Absorbing the phase $c_{\NN}$ into $W_A$ establishes~\eqref{eq:harlow_decomp}.
+\end{proof}
+
+\begin{theorem}[Exact RT+FLM R\'enyi flatness, JLMS equality, and operator pushing]\label{thm:happy_rt_jlms}
+Under the hypotheses of \cref{lem:perfect_push}, let $\rho_{\mathrm{bulk}}, \sigma_{\mathrm{bulk}} \in \DD(\HH_{\mathrm{bulk}})$ be arbitrary bulk density matrices with $\supp(\rho_{\mathrm{bulk}}) \subseteq \supp(\sigma_{\mathrm{bulk}})$, and set \leavevmode\phantomsection\label{nt:rhoA}$\rho_A := \Tr_{\bar{A}}(V\rho_{\mathrm{bulk}} V^\dagger)$, $\sigma_A := \Tr_{\bar{A}}(V\sigma_{\mathrm{bulk}} V^\dagger)$, $\rho_a := \Tr_{\bar{a}}(\rho_{\mathrm{bulk}})$, and $\sigma_a := \Tr_{\bar{a}}(\sigma_{\mathrm{bulk}})$. Then:
+\begin{enumerate}
+\item[(i)] \emph{Exact R\'enyi flatness and RT+FLM formula:} For every R\'enyi index \leavevmode\phantomsection\label{nt:Salp}$\alpha \in (0, \infty]$ (with $S_1(\rho) := -\Tr(\rho\ln\rho)$ and $S_\infty(\rho) := -\ln\|\rho\|_\infty$),
+\begin{equation}\label{eq:rt_flm_exact}
+S_\alpha(\rho_A) = |\gamma_A| \ln d + S_\alpha(\rho_a).
+\end{equation}
+\item[(ii)] \emph{Exact JLMS relative-entropy equality:} Writing $D(\rho\|\sigma) := \Tr(\rho(\ln\rho - \ln\sigma))$,
+\begin{equation}\label{eq:jlms_exact}
+D(\rho_A \| \sigma_A) = D(\rho_a \| \sigma_a).
+\end{equation}
+\item[(iii)] \emph{Exact entanglement-wedge operator reconstruction:} For every bulk operator $O_a \in \BB(\HH_a)$, the boundary operator $O_A := W_A (O_a \otimes I_{\gamma_A}) W_A^\dagger \in \BB(\HH_A)$ satisfies $O_A V = V(O_a \otimes I_{\bar{a}})$ and $\|O_A\|_\infty = \|O_a\|_\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $|\Psi\rangle \in \HH_a \otimes \HH_{\bar{a}} \otimes \HH_R$ be any purification of $\rho_{\mathrm{bulk}}$ on an auxiliary system $\HH_R$. By \cref{lem:perfect_push},
+\[
+(V \otimes I_R)|\Psi\rangle = (W_A \otimes W_{\bar{A}} \otimes I_R)\bigl(|\Psi\rangle_{a\bar{a}R} \otimes |\chi_\gamma\rangle_{\gamma_A\gamma_{\bar{A}}}\bigr).
+\]
+Tracing out $\HH_{\bar{A}} \otimes \HH_R$ uses $W_{\bar{A}}^\dagger W_{\bar{A}} = I_{\bar{a}\gamma_{\bar{A}}}$ and $\Tr_{\gamma_{\bar{A}}}(|\chi_\gamma\rangle\langle\chi_\gamma|) = d^{-|\gamma_A|} I_{\gamma_A}$ to yield the exact factorized state
+\begin{equation}\label{eq:rhoA_factor}
+\rho_A = W_A \Bigl(\rho_a \otimes \frac{I_{\gamma_A}}{d^{|\gamma_A|}}\Bigr) W_A^\dagger, \qquad \sigma_A = W_A \Bigl(\sigma_a \otimes \frac{I_{\gamma_A}}{d^{|\gamma_A|}}\Bigr) W_A^\dagger.
+\end{equation}
+Since $W_A$ is an isometry, $\rho_A$ has the identical nonzero spectrum as $\rho_a \otimes d^{-|\gamma_A|} I_{\gamma_A}$. For $\alpha \in (0,\infty) \setminus \{1\}$,
+\[
+\Tr(\rho_A^\alpha) = \Tr(\rho_a^\alpha)\cdot d^{|\gamma_A|} \bigl(d^{-|\gamma_A|}\bigr)^\alpha = d^{(1-\alpha)|\gamma_A|}\Tr(\rho_a^\alpha),
+\]
+giving $S_\alpha(\rho_A) = \frac{1}{1-\alpha}\ln\Tr(\rho_A^\alpha) = |\gamma_A|\ln d + S_\alpha(\rho_a)$; taking $\alpha \to 1$ and $\alpha \to \infty$ completes~(i). For~(ii), isometric invariance and tensor-product additivity of relative entropy applied to~\eqref{eq:rhoA_factor} yield
+\[
+D(\rho_A \| \sigma_A) = D\Bigl(\rho_a \otimes \frac{I_{\gamma_A}}{d^{|\gamma_A|}} \;\Big\|\; \sigma_a \otimes \frac{I_{\gamma_A}}{d^{|\gamma_A|}}\Bigr) = D(\rho_a \| \sigma_a) + D\Bigl(\frac{I_{\gamma_A}}{d^{|\gamma_A|}} \;\Big\|\; \frac{I_{\gamma_A}}{d^{|\gamma_A|}}\Bigr) = D(\rho_a \| \sigma_a).
+\]
+For~(iii), for every $|\psi\rangle \in \HH_{\mathrm{bulk}}$, equation~\eqref{eq:harlow_decomp} and $W_A^\dagger W_A = I_{a\gamma_A}$ give
+\begin{align*}
+O_A V |\psi\rangle &= W_A (O_a \otimes I_{\gamma_A}) W_A^\dagger (W_A \otimes W_{\bar{A}})(|\psi\rangle \otimes |\chi_\gamma\rangle) \\
+&= (W_A \otimes W_{\bar{A}})\bigl((O_a \otimes I_{\bar{a}})|\psi\rangle \otimes |\chi_\gamma\rangle\bigr) = V(O_a \otimes I_{\bar{a}})|\psi\rangle,
+\end{align*}
+and $\|W_A(O_a \otimes I_{\gamma_A})W_A^\dagger\|_\infty = \|O_a \otimes I_{\gamma_A}\|_\infty = \|O_a\|_\infty$.
+\end{proof}
+
+We now determine the exact combinatorial bulk-to-boundary encoding rate of vertex-complete hyperbolic $\{5,4\}$ pentagon codes using a discrete Gauss--Bonnet identity.
+
+\begin{corollary}[Discrete Gauss--Bonnet $\{5,4\}$ identity and exact asymptotic rate]\label{cor:gauss_bonnet_54}
+Let $P$ be any finite simply connected patch of the hyperbolic $\{5,4\}$ pentagon tiling whose boundary $\partial P$ is a simple closed curve, having \leavevmode\phantomsection\label{nt:Bpatch}$B$ pentagonal faces (bulk qubits), boundary cycle length $e$ (open boundary legs of the dual HaPPY network), and $v_k$ boundary vertices incident to $k \in \{1, 2, 3\}$ faces of $P$ (so $e = v_1 + v_2 + v_3$). Then:
+\begin{enumerate}
+\item[(i)] \emph{Exact discrete Gauss--Bonnet identity:}
+\begin{equation}\label{eq:gauss_bonnet_54}
+B = v_1 - v_3 - 4.
+\end{equation}
+\item[(ii)] \emph{Vertex-complete hyperbolic ring inflation:} Starting from a single pentagon $P_0$ ($B_0 = 1$, $v_1(0) = 5$, $v_2(0) = v_3(0) = 0$) and defining $P_{r+1}$ by adjoining every $\{5,4\}$ tile sharing at least one vertex with $P_r$, we have $v_3(r) = 0$ for all $r \ge 0$, the boundary vector obeys the unimodular recurrence
+\begin{equation}\label{eq:inflation_matrix}
+\begin{pmatrix} v_1(r+1) \\ v_2(r+1) \end{pmatrix} = M_{\{5,4\}} \begin{pmatrix} v_1(r) \\ v_2(r) \end{pmatrix}, \qquad M_{\{5,4\}} := \begin{pmatrix} 3 & 1 \\ 2 & 1 \end{pmatrix},
+\end{equation}
+with exact eigenvalues $\lambda_\pm = 2 \pm \sqrt{3}$, exact closed form $v_1(r) = \frac{5}{2}(1 + \frac{1}{\sqrt{3}})\lambda_+^r + \frac{5}{2}(1 - \frac{1}{\sqrt{3}})\lambda_-^r$, $B_r = v_1(r) - 4$, and exact asymptotic bulk-to-boundary rate
+\begin{equation}\label{eq:exact_rate_sqrt3}
+\lim_{r \to \infty} \frac{B_r}{e_r} = \frac{1}{\sqrt{3}} \approx 0.5773502692.
+\end{equation}
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Let $V_{\mathrm{int}}$ and $E_{\mathrm{int}}$ denote the numbers of interior vertices and interior edges of $P$. Since $\partial P$ is a simple cycle, the boundary has $V_{\partial} = E_{\partial} = e = v_1 + v_2 + v_3$ vertices and edges. Each face has $5$ edges and $5$ vertices, each interior edge lies in $2$ faces, and each interior vertex of $\{5,4\}$ lies in $4$ faces, giving the double-counting identities
+\[
+5 B = 2 E_{\mathrm{int}} + e, \qquad 5 B = 4 V_{\mathrm{int}} + v_1 + 2 v_2 + 3 v_3.
+\]
+Euler's formula for the topological disk $P$ gives $(V_{\mathrm{int}} + e) - (E_{\mathrm{int}} + e) + B = 1$, hence $4 V_{\mathrm{int}} - 4 E_{\mathrm{int}} + 4 B = 4$. Substituting $4 V_{\mathrm{int}} = 5B - v_1 - 2v_2 - 3v_3$ and $4 E_{\mathrm{int}} = 10 B - 2(v_1 + v_2 + v_3)$ produces
+\[
+(5 - 10 + 4)B + (-1 + 2)v_1 + (-2 + 2)v_2 + (-3 + 2)v_3 = 4 \implies B = v_1 - v_3 - 4,
+\]
+proving~(i).
+
+For~(ii), proceed by induction on $r$. At $r = 0$, $v_1(0) = 5$ and $v_2(0) = v_3(0) = 0$. Assume $P_r$ is vertex-complete with $v_3(r) = 0$ and $e_r = v_1(r) + v_2(r)$ boundary edges. Adjoining every $\{5,4\}$ pentagon meeting $\partial P_r$ adds two disjoint classes of new tiles: (a) one \emph{edge-adjacent} tile across each of the $e_r$ boundary edges of $P_r$, sharing $2$ vertices with $\partial P_r$; and (b) at each boundary vertex of type $v_1(r)$ (which had $1$ face in $P_r$ and receives $2$ flanking edge-adjacent tiles), one unique \emph{corner-adjacent} tile completing its degree to $4$, sharing $1$ vertex with $\partial P_r$. At every type-$v_2(r)$ vertex, the $2$ faces in $P_r$ plus $2$ flanking edge-adjacent tiles already complete degree $4$, so no corner tile is inserted. All vertices of $\partial P_r$ thus become interior vertices of $P_{r+1}$, and the new ring consists of $\Delta B_r = e_r + v_1(r) = 2 v_1(r) + v_2(r)$ tiles arranged cyclically around $\partial P_r$. Consecutive new tiles share one radial edge, meeting at one vertex of type $v_2$ on $\partial P_{r+1}$; since no three new tiles meet on $\partial P_{r+1}$, we have $v_3(r+1) = 0$ and $v_2(r+1) = \Delta B_r = 2 v_1(r) + v_2(r)$. Each of the $e_r$ edge-adjacent tiles exposes $1$ strictly outer vertex (type $v_1$ on $\partial P_{r+1}$), while each of the $v_1(r)$ corner-adjacent tiles exposes $2$ strictly outer vertices (type $v_1$ on $\partial P_{r+1}$), giving $v_1(r+1) = e_r + 2 v_1(r) = 3 v_1(r) + v_2(r)$. This proves~\eqref{eq:inflation_matrix}.
+
+The matrix $M_{\{5,4\}}$ has trace $4$ and determinant $1$, so its eigenvalues are $\lambda_\pm = 2 \pm \sqrt{3}$ with eigenvectors $(1, \sqrt{3}-1)^\top$ and $(1, -\sqrt{3}-1)^\top$. Expanding $(5, 0)^\top = c_+(1, \sqrt{3}-1)^\top + c_-(1, -\sqrt{3}-1)^\top$ gives $c_\pm = \frac{5}{2}(1 \pm \frac{1}{\sqrt{3}})$. Since $0 < \lambda_- < 1 < \lambda_+$, the ratio $B_r / e_r = (v_1(r) - 4)/(v_1(r) + v_2(r))$ converges to $1 / (1 + (\sqrt{3} - 1)) = 1/\sqrt{3}$, establishing~\eqref{eq:exact_rate_sqrt3}.
+\end{proof}
+
+Notice that the vertex-complete rate $1/\sqrt{3} \approx 0.5774$ strictly exceeds the edge-layer HaPPY inflation rate $1/\sqrt{5} \approx 0.4472$ of~\cite{PastawskiYoshidaHarlowPreskill15}, where only edge-adjacent tiles are added at each step and boundary concavities ($v_3 > 0$) persist. \Cref{fig:happy_inflation,fig:happy_rt_jlms,fig:happy_erasure} verify \cref{lem:perfect_push,thm:happy_rt_jlms,cor:gauss_bonnet_54} on the exact $[[6,0,4]]_2$ perfect tensor and $3$-bulk/$11$-boundary HaPPY network.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig01_perfect_tensor_happy_inflation.pdf}
+\caption{(a)~Singular values of $\sqrt{8}\,M_S$ for all $\binom{6}{3} = 20$ three-versus-three bipartitions of the exact $[[6,0,4]]_2$ perfect tensor (unitarity error $0$ to double precision). (b)~Exact discrete Gauss--Bonnet $\{5,4\}$ vertex-complete encoding rate $B_r/e_r \to 1/\sqrt{3}$ (\cref{cor:gauss_bonnet_54}) compared against the edge-layer HaPPY rate $1/\sqrt{5}$.}
+\label{fig:happy_inflation}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig02_happy_rt_flm_jlms.pdf}
+\caption{(a)~Exact verification of RT+FLM R\'enyi flatness $S_\alpha(\rho_A) = |\gamma_A|\ln 2 + S_\alpha(\rho_a)$ (\cref{thm:happy_rt_jlms}(i)) across $\alpha \in \{0.5, 1, 1.5, 2, 3, 5\}$ on four boundary regions of the $3$-bulk/$11$-boundary HaPPY network (max error $2.00 \times 10^{-15}$). (b)~Exact JLMS relative-entropy equality $D(\rho_A\|\sigma_A) = D(\rho_a\|\sigma_a)$ (\cref{thm:happy_rt_jlms}(ii)) across all seven test regions (max error $1.69 \times 10^{-14}$).}
+\label{fig:happy_rt_jlms}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig03_erasure_threshold_schematic.pdf}
+\caption{(a)~Normalized mutual information $I(R:A)/(2\ln 2)$ for recovering a purified central bulk qubit across contiguous boundary intervals of the $[[5,1,3]]_2$ pentagon code (sharp threshold $f_c = 1/2$) and the $11$-qubit HaPPY network. (b)~Exact $3$-bulk/$11$-boundary perfect-tensor network $V$ ($V^\dagger V = I_8$) used in \cref{fig:happy_rt_jlms}.}
+\label{fig:happy_erasure}
+\end{figure}
+
+\section{Random-Tensor $S_n$ Ising Representation and Catalan Dispersion}\label{sec:rtn}
+
+To capture finite bond-dimension corrections and non-flat R\'enyi spectra at entanglement-wedge transitions, consider a random tensor network~\cite{HaydenNezamiQiThomasWalterYang16} defined on a finite connected graph \leavevmode\phantomsection\label{nt:graphG}$G = (V_G, E_G)$ with boundary edge set $\partial G = A \sqcup \bar{A}$ and edge bond dimensions $\chi_e := \chi^{w_e}$ ($\chi > 1$, $w_e > 0$). Each bulk vertex $x \in V_G$ carries an independent Haar-random pure state $|V_x\rangle \in \bigotimes_{e \ni x} \C^{\chi_e}$ of total dimension $D_x := \prod_{e \ni x} \chi_e$. Contracting every internal edge $e = \{x, y\} \in E_G \setminus \partial G$ against the unnormalized maximally entangled state $|\Phi_e\rangle = \sum_{k=1}^{\chi_e} |k, k\rangle_e$ yields an unnormalized boundary pure state $|\Psi_G\rangle \in \HH_A \otimes \HH_{\bar{A}}$ and reduced operator \leavevmode\phantomsection\label{nt:rhotilde}$\tilde{\rho}_A := \Tr_{\bar{A}}(|\Psi_G\rangle\langle\Psi_G|)$, with normalized state $\rho_A := \tilde{\rho}_A / \Tr(\tilde{\rho}_A)$ and annealed $n$-th R\'enyi entropy
+\begin{equation}\label{eq:Sann_def}
+S_n^{\mathrm{ann}}(\rho_A) := -\frac{1}{n - 1} \ln \frac{\E[\Tr(\tilde{\rho}_A^n)]}{\E[(\Tr\tilde{\rho}_A)^n]}.
+\end{equation}
+On the symmetric group $S_n$, let \leavevmode\phantomsection\label{nt:taun}$\tau_n := (1\,2\cdots n)$ denote the cyclic $n$-shift, $e_{\mathrm{id}}$ the identity permutation, and $\Cay(g, h) := n - \#\mathrm{cycles}(g^{-1}h)$ the Cayley transposition metric (which satisfies the triangle inequality and $\Cay(\tau_n, e_{\mathrm{id}}) = n - 1$).
+
+\begin{theorem}[Exact $S_n$ Ising representation and explicit finite-$\chi$ cut-gap bound]\label{thm:rtn_ising}
+For every integer $n \ge 2$ and every boundary bipartition $\partial G = A \sqcup \bar{A}$:
+\begin{enumerate}
+\item[(i)] \emph{Exact $S_n$-spin Ising partition function:}
+\begin{equation}\label{eq:rtn_ising_exact}
+\frac{\E[\Tr(\tilde{\rho}_A^n)]}{\E[(\Tr\tilde{\rho}_A)^n]} = \frac{\ZZ_n(A)}{\ZZ_n(\varnothing)}, \qquad \ZZ_n(A) := \sum_{\{g_x \in S_n\}_{x \in V_G}} \prod_{e = \{x,y\} \in E_G} \chi_e^{-\Cay(g_x, g_y)},
+\end{equation}
+where boundary half-edges in $A$ are pinned to $g_{\partial} = \tau_n$, boundary half-edges in $\bar{A}$ are pinned to $g_{\partial} = e_{\mathrm{id}}$ in $\ZZ_n(A)$, and all boundary half-edges are pinned to $e_{\mathrm{id}}$ in $\ZZ_n(\varnothing)$.
+\item[(ii)] \emph{Explicit finite-$\chi$ cut-gap error bound:} For any vertex subset $S \subseteq V_G$, let \leavevmode\phantomsection\label{nt:Wcut}$W(\partial S) := \sum_{e \in \partial S} w_e$ be the weight of the edge cut separating $S$ from $V_G \setminus S$ (including boundary edges in $A$ if $x \notin S$ and boundary edges in $\bar{A}$ if $x \in S$, so $\partial S$ separates $A$ from $\bar{A}$). Suppose there is a unique minimal cutset $V_A \subseteq V_G$ of weight $W_{\min} := W(\partial V_A)$ separated from every other cutset $S \ne V_A$ by a positive cut gap \leavevmode\phantomsection\label{nt:Dcut}$\Delta_{\mathrm{cut}} := \min_{S \ne V_A} W(\partial S) - W_{\min} > 0$, and let $W_{\mathrm{isol}} := \min_{\varnothing \ne S \subseteq V_G} W(\partial_0 S) > 0$, where $\partial_0 S$ denotes the set of all edges with one endpoint in $S$ and the other in $(V_G \setminus S) \cup \partial G$ (explicitly including every boundary edge in $\partial G = A \sqcup \bar{A}$ incident to $S$). Then every non-ground-state spin configuration in $\ZZ_n(A)$ pays at least $\Delta_{\mathrm{cut}}$ excess energy, and for all $\chi > 1$,
+\begin{equation}\label{eq:rtn_gap_bound}
+\bigl|S_n^{\mathrm{ann}}(\rho_A) - W_{\min}\ln\chi\bigr| \le \frac{n!^{|V_G|} - 1}{n - 1}\,\chi^{-\min(\Delta_{\mathrm{cut}},\, W_{\mathrm{isol}})}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each independent Haar-random pure state $|V_x\rangle \in \C^{D_x}$, Schur--Weyl duality on $(\C^{D_x})^{\otimes n}$ gives the exact $n$-th moment~\cite{CollinsSniady06,HaydenNezamiQiThomasWalterYang16} (\leavevmode\phantomsection\label{nt:CDn}$C(D_x,n) := D_x(D_x + 1)\cdots(D_x + n - 1)$):
+\[
+\E\bigl[(|V_x\rangle\langle V_x|)^{\otimes n}\bigr] = \frac{1}{C(D_x, n)} \sum_{g_x \in S_n} P_{g_x}^{(x)},
+\]
+where $P_{g_x}^{(x)} = \bigotimes_{e \ni x} P_{g_x}^{(e)}$ permutes the $n$ tensor replicas on every edge incident to $x$. Using $\Tr(\tilde{\rho}_A^n) = \Tr\bigl(\tilde{\rho}_A^{\otimes n} P_{\tau_n}^{(A)}\bigr)$ and $(\Tr\tilde{\rho}_A)^n = \Tr(\tilde{\rho}_A^{\otimes n})$, the edge contractions factorize completely across $E_G$. On an internal edge $e = \{x, y\}$, projecting onto $|\Phi_e\rangle^{\otimes n}$ evaluates
+\begin{align*}
+\langle \Phi_e|^{\otimes n} \bigl(P_{g_x}^{(e)} \otimes P_{g_y}^{(e)}\bigr) |\Phi_e\rangle^{\otimes n}
+&= \Tr_{(\C^{\chi_e})^{\otimes n}}\!\bigl((P_{g_x}^{(e)})^\top P_{g_y}^{(e)}\bigr) \\
+&= \Tr\!\bigl(P_{g_x^{-1} g_y}^{(e)}\bigr) = \chi_e^{\#\mathrm{cycles}(g_x^{-1} g_y)} = \chi_e^{n - \Cay(g_x, g_y)}.
+\end{align*}
+Similarly, each boundary edge $e \in A$ attached to $x \in V_G$ contributes
+\[
+\Tr\!\bigl(P_{g_x}^{(e)} P_{\tau_n^{-1}}^{(e)}\bigr) = \chi_e^{n - \Cay(g_x, \tau_n)}
+\]
+in $\E[\Tr(\tilde{\rho}_A^n)]$ and $\chi_e^{n - \Cay(g_x, e_{\mathrm{id}})}$ in $\E[(\Tr\tilde{\rho}_A)^n]$, while each edge $e \in \bar{A}$ contributes $\chi_e^{n - \Cay(g_x, e_{\mathrm{id}})}$ to both. The prefactors $\prod_{x \in V_G} C(D_x, n)^{-1}$ and $\prod_{e \in E_G} \chi_e^n$ are identical in numerator and denominator and cancel identically, yielding~\eqref{eq:rtn_ising_exact}.
+
+For~(ii), write the spin-configuration energy in $\ZZ_n(A)$ (\leavevmode\phantomsection\label{nt:Eising}with boundary pins $g_{\partial} = \tau_n$ on $A$ and $e_{\mathrm{id}}$ on $\bar{A}$) as
+\[
+E_{\mathrm{Ising}}(\{g_x\}) := \sum_{e=\{x,y\} \in E_G} w_e \Cay(g_x, g_y).
+\]
+Define the level function \leavevmode\phantomsection\label{nt:clev}$c(g) := \Cay(g, e_{\mathrm{id}}) \in \{0, 1, \dots, n - 1\}$ and, for each $t \in \{1, \dots, n - 1\}$, the bulk level set $C_t := \{x \in V_G : c(g_x) \ge t\}$. Because $c(\tau_n) = n - 1$ and $c(e_{\mathrm{id}}) = 0$, the edge boundary $\partial C_t$ separates $A$ from $\bar{A}$ for every $t$. By the triangle inequality for $\Cay$, every edge $e = \{x, y\} \in E_G$ satisfies
+\[
+\Cay(g_x, g_y) \ge |c(g_x) - c(g_y)| = \sum_{t=1}^{n-1} \mathbf{1}_{e \in \partial C_t}.
+\]
+Multiplying by $w_e$ and summing over $e \in E_G$ yields
+\begin{equation}\label{eq:level_set_lower}
+E_{\mathrm{Ising}}(\{g_x\}) \ge \sum_{t=1}^{n-1} W(\partial C_t) \ge (n - 1) W_{\min}.
+\end{equation}
+The two-domain ground state $g_x^* = \tau_n$ ($x \in V_A$), $g_x^* = e_{\mathrm{id}}$ ($x \notin V_A$) achieves equality $E_{\mathrm{Ising}}(\{g_x^*\}) = (n-1)W_{\min}$. Now let $\{g_x\} \ne \{g_x^*\}$ be any other configuration.
+\begin{itemize}
+\item \emph{Case 1:} There exists $t \in \{1, \dots, n-1\}$ with $C_t \ne V_A$. Then $W(\partial C_t) \ge W_{\min} + \Delta_{\mathrm{cut}}$, so~\eqref{eq:level_set_lower} gives $E_{\mathrm{Ising}}(\{g_x\}) \ge (n-1)W_{\min} + \Delta_{\mathrm{cut}}$.
+\item \emph{Case 2:} $C_t = V_A$ for every $t = 1, \dots, n-1$. Then $c(g_x) = n - 1$ for all $x \in V_A$ and $g_x = e_{\mathrm{id}}$ for all $x \notin V_A$. Set \leavevmode\phantomsection\label{nt:Utau}$U_\tau := \{x \in V_A : g_x = \tau_n\}$ and $S := V_A \setminus U_\tau$. Since $\{g_x\} \ne \{g_x^*\}$, $S$ is nonempty, so $U_\tau \ne V_A$ and therefore $W(\partial U_\tau) \ge W(\partial V_A) + \Delta_{\mathrm{cut}}$. Comparing cut boundaries of $U_\tau$ and $V_A = U_\tau \sqcup S$ gives
+\[
+W(\partial U_\tau) = W(\partial V_A) - W(S, V_G \setminus V_A \cup \bar{A}) + W(S, U_\tau \cup A),
+\]
+where $W(X, Y)$ denotes the total weight of edges between $X$ and $Y$. Hence $W(S, U_\tau \cup A) \ge \Delta_{\mathrm{cut}}$. Every edge in $\partial V_A$ still carries $\Cay(g_x, e_{\mathrm{id}}) = c(g_x) = n - 1$ (contributing $(n-1)W_{\min}$), while every edge between $S$ and $U_\tau \cup A$ has endpoints $g_x \ne \tau_n = g_y$ and therefore contributes $\Cay(g_x, \tau_n) \ge 1$. Summing gives $E_{\mathrm{Ising}}(\{g_x\}) \ge (n-1)W_{\min} + \Delta_{\mathrm{cut}}$.
+\end{itemize}
+Consequently,
+\[
+\chi^{-(n-1)W_{\min}} \le \ZZ_n(A) \le \chi^{-(n-1)W_{\min}}\bigl(1 + (n!^{|V_G|} - 1)\chi^{-\Delta_{\mathrm{cut}}}\bigr).
+\]
+In $\ZZ_n(\varnothing)$, the constant ground state $g_x \equiv e_{\mathrm{id}}$ contributes $1$, while any other configuration has a nonempty set \leavevmode\phantomsection\label{nt:S0rtn}$S_0 := \{x \in V_G : g_x \ne e_{\mathrm{id}}\}$ whose edges across $\partial_0 S_0$ each satisfy $\Cay(g_x, e_{\mathrm{id}}) \ge 1$, giving
+\[
+1 \le \ZZ_n(\varnothing) \le 1 + (n!^{|V_G|} - 1)\chi^{-W_{\mathrm{isol}}}.
+\]
+Taking logarithms and using $0 \le \ln(1 + u) \le u$ for $u \ge 0$ proves~\eqref{eq:rtn_gap_bound}.
+\end{proof}
+
+When the cut gap closes ($\Delta_{\mathrm{cut}} = 0$), competing minimal cuts break the flat entanglement spectrum by an exact $O(1)$ Catalan dispersion, as captured cleanly by the two-cut Haar transition model.
+
+\begin{corollary}[Exact Catalan / Marchenko--Pastur R\'enyi dispersion at a degenerate cut]\label{cor:catalan_mp}
+Let $|\Psi\rangle \in \C^{d_A} \otimes \C^{d_{\bar{A}}}$ be a Haar-random bipartite pure state with $d_{\min} := \min(d_A, d_{\bar{A}})$, $d_{\max} := \max(d_A, d_{\bar{A}})$, and aspect ratio \leavevmode\phantomsection\label{nt:rMP}$r := d_{\min}/d_{\max} \in (0, 1]$ as $d_{\min}, d_{\max} \to \infty$. Then:
+\begin{enumerate}
+\item[(i)] For any fixed $r \in (0, 1]$, the boundary R\'enyi deficits satisfy the exact limits
+\begin{equation}\label{eq:mp_general_r}
+\ln d_{\min} - S_1(\rho_A) \to \frac{r}{2}, \quad \ln d_{\min} - S_2(\rho_A) \to \ln(1 + r), \quad \ln d_{\min} - S_\infty(\rho_A) \to 2\ln(1 + \sqrt{r}),
+\end{equation}
+in probability (and in expectation), yielding a continuous non-flatness peak $S_1(\rho_A) - S_\infty(\rho_A) \to 2\ln(1 + \sqrt{r}) - \frac{1}{2}r$ maximized at the transition $r = 1$ with value $\ln 4 - \frac{1}{2} \approx 0.8863$.
+\item[(ii)] At the exact entanglement-wedge transition $d_A = d_{\bar{A}} = d$ ($r = 1$), the rescaled eigenvalues $d\,\lambda_j(\rho_A)$ converge almost surely to the quarter-circle Marchenko--Pastur law \leavevmode\phantomsection\label{nt:rhoMP}$\rho_{\mathrm{MP}}(x) := \frac{1}{2\pi}\sqrt{(4-x)/x}\,\mathbf{1}_{(0,4]}(x)$, and for every real $\alpha \in (0, \infty) \setminus \{1\}$,
+\begin{equation}\label{eq:catalan_renyi}
+\lim_{d\to\infty}\bigl(\ln d - S_\alpha(\rho_A)\bigr) = \frac{1}{\alpha - 1}\ln I(\alpha), \qquad I(\alpha) := \int_0^4 x^\alpha \rho_{\mathrm{MP}}(x)\,dx = \frac{4^\alpha \Gamma(\alpha + \tfrac{1}{2})}{\sqrt{\pi}\,\Gamma(\alpha + 2)}.
+\end{equation}
+At every integer $\alpha = k \ge 2$, $I(k) = C_k := \frac{1}{k+1}\binom{2k}{k}$ is the $k$-th Catalan number ($\ln 2, \frac{1}{2}\ln 5, \frac{1}{3}\ln 14, \frac{1}{4}\ln 42, \dots$), while $\lim_{\alpha \to 1} \frac{1}{\alpha-1}\ln I(\alpha) = \frac{1}{2}$ and $\lim_{\alpha \to \infty} \frac{1}{\alpha-1}\ln I(\alpha) = \ln 4$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Represent $|\Psi\rangle$ by a normalized $d_{\min} \times d_{\max}$ complex Ginibre matrix $G / \|G\|_F$, whose squared singular values $d_{\min}\lambda_j(\rho_A)$ converge almost surely to the Marchenko--Pastur distribution $\rho_{\mathrm{MP},r}(x) = \frac{1}{2\pi r x}\sqrt{(b_r - x)(x - a_r)}\,\mathbf{1}_{[a_r, b_r]}(x)$ with spectral edges $a_r = (1 - \sqrt{r})^2$ and $b_r = (1 + \sqrt{r})^2$ (with extreme eigenvalue converging almost surely to $b_r$). Hence $-\ln(d_{\min}\|\rho_A\|_\infty) = S_\infty(\rho_A) - \ln d_{\min} \to -\ln b_r = -2\ln(1 + \sqrt{r})$. For $S_2$, the exact second moment from \cref{thm:rtn_ising}(i) on a single vertex is $\E[\Tr(\rho_A^2)] = (d_{\min} + d_{\max})/(d_{\min} d_{\max} + 1) = (1 + r)/d_{\min} + O(d_{\min}^{-2})$, and standard Ginibre concentration gives $\ln d_{\min} - S_2(\rho_A) \to \ln(1 + r)$. For $S_1$, Page's exact formula~\cite{Page93} gives $\E[S_1(\rho_A)] = \sum_{k=d_{\max}+1}^{d_{\min} d_{\max}} k^{-1} - \frac{d_{\min}-1}{2 d_{\max}} = \ln d_{\min} - \frac{r}{2} + O(d_{\min}^{-1})$, establishing~(i).
+
+At $r = 1$, substituting $x = 4\sin^2\theta$ ($\theta \in [0, \pi/2]$) gives $\sqrt{(4-x)/x}\,dx = 8\cos^2\theta\,d\theta$ and
+\[
+I(\alpha) = \frac{4\cdot 4^\alpha}{\pi} \int_0^{\pi/2} \sin^{2\alpha}\theta \cos^2\theta\,d\theta = \frac{2\cdot 4^\alpha}{\pi}\,B\bigl(\alpha + \tfrac{1}{2},\, \tfrac{3}{2}\bigr) = \frac{4^\alpha \Gamma(\alpha + \tfrac{1}{2})}{\sqrt{\pi}\,\Gamma(\alpha + 2)},
+\]
+since $\Gamma(\tfrac{3}{2}) = \frac{1}{2}\sqrt{\pi}$. Because $\Tr(\rho_A^\alpha) = d^{1-\alpha}\bigl(\frac{1}{d}\sum_{j=1}^d (d\lambda_j)^\alpha\bigr)$ and $x \mapsto x^\alpha$ is continuous on $[0, 4]$ for $\alpha > 0$, taking logarithms proves~\eqref{eq:catalan_renyi}. At integer $\alpha = k \ge 2$, the Legendre duplication identity $\Gamma(k + \tfrac{1}{2})/\sqrt{\pi} = (2k)! / (4^k k!)$ gives $I(k) = (2k)!/(k!(k+1)!) = C_k$. Differentiating $\ln I(\alpha)$ at $\alpha = 1$ using $\psi(\frac{3}{2}) = -\gamma_E - 2\ln 2 + 2$ and $\psi(3) = -\gamma_E + \frac{3}{2}$ yields $\lim_{\alpha \to 1} \frac{\ln I(\alpha)}{\alpha - 1} = \ln 4 + \psi(\frac{3}{2}) - \psi(3) = \frac{1}{2}$, and Stirling's formula gives $\lim_{\alpha\to\infty} \frac{\ln I(\alpha)}{\alpha - 1} = \ln 4$.
+\end{proof}
+
+\Cref{fig:rtn_ising,fig:wedge_phase,fig:catalan_mp} confirm \cref{thm:rtn_ising} and \cref{cor:catalan_mp} against exact $2$-tensor Haar RTN simulations and 60-digit ARB evaluations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig04_rtn_ising_domain_wall.pdf}
+\caption{(a)~Annealed and quenched second R\'enyi entropies of a $2$-tensor Haar RTN ($\chi_A = \chi_B = \chi^2$, internal bond $\chi$) matching the exact $\Z_2$ Ising formula $-\ln(\ZZ_2(A)/\ZZ_2(\varnothing))$ (\cref{thm:rtn_ising}(i), max empirical diff $6.73 \times 10^{-3}$). (b)~Subleading domain-wall correction decaying as $O(\chi^{-\Delta_{\mathrm{cut}}})$ with $\Delta_{\mathrm{cut}} = 1$ (\cref{thm:rtn_ising}(ii)).}
+\label{fig:rtn_ising}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig05_wedge_phase_transition.pdf}
+\caption{(a)~Exact $O(1)$ entanglement-wedge crossover across $x = d_A / d_{\bar{A}}$ for von Neumann, R\'enyi-$2$, and min-entropy deficits (\cref{cor:catalan_mp}(i)). (b)~R\'enyi dispersion $S_1(\rho_A) - S_\infty(\rho_A)$ peaking at $\ln 4 - \frac{1}{2} \approx 0.8863$ right at the transition $x = 1$.}
+\label{fig:wedge_phase}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig06_catalan_renyi_dispersion.pdf}
+\caption{(a)~Exact 60-digit ARB Catalan R\'enyi dispersion curve $\frac{1}{\alpha-1}\ln I(\alpha)$ (\cref{cor:catalan_mp}(ii)) compared with Haar bipartite states for $d \in \{16, 64, 256\}$. (b)~Closed-form integer Catalan values $\frac{1}{k-1}\ln C_k$ for $k = 1, \dots, 5$ verified to $60$ digits.}
+\label{fig:catalan_mp}
+\end{figure}
+
+\section{Non-Isometric Black-Hole Interior Codes and Beta--Chernoff Compression}\label{sec:noniso}
+
+After the Page time of an evaporating black hole, the effective bulk interior Hilbert space $\HH_{\mathrm{eff}}$ has dimension \leavevmode\phantomsection\label{nt:deff}$d_{\mathrm{eff}} := d_{\mathrm{bh}} d_P$ vastly exceeding the fundamental black-hole Hilbert-space dimension $d_{\mathrm{bh}} = e^{S_{\mathrm{bh}}}$ ($d_{\mathrm{bh}} \ge 2$, $d_P \ge 2$)~\cite{AkersEngelhardtHarlowPeningtonVardhan22}. Modeling the interior scrambling dynamics by a Haar-random unitary $U \in U(d_{\mathrm{eff}})$ followed by post-selection onto a fixed state $|0\rangle_P \in \C^{d_P}$ defines the non-isometric holographic encoding map
+\begin{equation}\label{eq:noniso_V}
+V := \sqrt{d_P}\,(\langle 0|_P \otimes I_{d_{\mathrm{bh}}})\, U : \HH_{\mathrm{eff}} \longrightarrow \HH_{\mathrm{bh}}.
+\end{equation}
+Writing \leavevmode\phantomsection\label{nt:qP}$q_P := d_P^{-1} = d_{\mathrm{bh}}/d_{\mathrm{eff}} \in (0, 1)$, let $\DKL(a \| b) := a\ln(a/b) + (1-a)\ln((1-a)/(1-b))$ denote the binary Kullback--Leibler divergence for $a, b \in (0, 1)$.
+
+\begin{theorem}[Exact Beta law, sharp binary-KL Chernoff tail, and exponential compression]\label{thm:noniso_beta}
+Let $V : \HH_{\mathrm{eff}} \to \HH_{\mathrm{bh}}$ be the Haar post-selected non-isometric map~\eqref{eq:noniso_V}. Then:
+\begin{enumerate}
+\item[(i)] \emph{Deterministic co-isometry and macroscopic null space:} For every $U \in U(d_{\mathrm{eff}})$, $V V^\dagger = d_P I_{d_{\mathrm{bh}}}$. Thus $V$ has $d_{\mathrm{bh}}$ singular values identically equal to $\sqrt{d_P}$ and a null space of exact dimension $\dim\ker V = (d_P - 1)d_{\mathrm{bh}}$.
+\item[(ii)] \emph{Exact Beta norm law:} For every fixed unit vector $|\psi\rangle \in \HH_{\mathrm{eff}}$, the rescaled squared norm \leavevmode\phantomsection\label{nt:Ynorm}$Y := \|V|\psi\rangle\|^2 / d_P$ follows the exact $\mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$ distribution, with
+\begin{equation}\label{eq:beta_moments}
+\E\bigl[\|V|\psi\rangle\|^2\bigr] = 1, \qquad \Var\bigl(\|V|\psi\rangle\|^2\bigr) = \frac{d_P - 1}{d_{\mathrm{eff}} + 1}.
+\end{equation}
+\item[(iii)] \emph{Sharp finite-$d_P$ binary-KL Chernoff tail bound:} For every fixed unit vector $|\psi\rangle \in \HH_{\mathrm{eff}}$, every $\varepsilon \in (0, d_P - 1)$ in the upper tail, and every $\varepsilon \in (0, 1)$ in the lower tail,
+\begin{align}
+\Prob\bigl(\|V|\psi\rangle\|^2 \ge 1 + \varepsilon\bigr) &\le \exp\bigl(-d_{\mathrm{eff}}\,\DKL(q_P \,\|\, (1+\varepsilon)q_P)\bigr) \le \exp\bigl(-d_{\mathrm{bh}}(\varepsilon - \ln(1+\varepsilon))\bigr), \label{eq:chernoff_upper} \\
+\Prob\bigl(\|V|\psi\rangle\|^2 \le 1 - \varepsilon\bigr) &\le \exp\bigl(-d_{\mathrm{eff}}\,\DKL(q_P \,\|\, (1-\varepsilon)q_P)\bigr) \le \exp\bigl(-d_{\mathrm{bh}}(-\varepsilon - \ln(1-\varepsilon))\bigr). \label{eq:chernoff_lower}
+\end{align}
+\item[(iv)] \emph{Exponential Hilbert-space compression:} For any finite set $\mathcal{S} \subset \HH_{\mathrm{eff}}$ of unit vectors and any $\varepsilon \in (0, 1)$,
+\begin{equation}\label{eq:jl_compression}
+\Prob\Bigl(\max_{|\phi\rangle, |\psi\rangle \in \mathcal{S}} \bigl|\langle \phi | V^\dagger V | \psi \rangle - \langle \phi | \psi \rangle\bigr| \ge \varepsilon\Bigr) \le 4|\mathcal{S}|^2 \exp\Bigl(-\frac{d_{\mathrm{bh}}\,\varepsilon^2}{12}\Bigr).
+\end{equation}
+In particular, for any $\delta \in (0, 1)$, up to $|\mathcal{S}| \le \frac{1}{2}\sqrt{\delta}\exp(e^{S_{\mathrm{bh}}}\varepsilon^2 / 24)$ bulk states have all pairwise inner products preserved to accuracy $\varepsilon$ with probability at least $1 - \delta$, regardless of how large $d_P$ is.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) is immediate from $U U^\dagger = I_{d_{\mathrm{eff}}}$:
+\[
+V V^\dagger = d_P (\langle 0|_P \otimes I_{d_{\mathrm{bh}}}) U U^\dagger (|0\rangle_P \otimes I_{d_{\mathrm{bh}}}) = d_P I_{d_{\mathrm{bh}}},
+\]
+so the $d_{\mathrm{bh}}$ singular values of $V$ all equal $\sqrt{d_P}$ and $\dim\ker V = d_{\mathrm{eff}} - \operatorname{rank}(V) = (d_P - 1)d_{\mathrm{bh}}$.
+
+For~(ii), by unitary invariance of Haar measure, $U|\psi\rangle$ is uniformly distributed on the unit sphere of $\C^{d_{\mathrm{eff}}}$, which has the exact law $Z / \|Z\|_2$ where $Z = (Z_1, \dots, Z_{d_{\mathrm{eff}}})$ has i.i.d.\ standard complex Gaussian entries. Setting \leavevmode\phantomsection\label{nt:Gnoniso}$G_j := |Z_j|^2 / 2 \stackrel{\mathrm{i.i.d.}}{\sim} \mathrm{Exp}(1)$, we have $Y = \|(\langle 0|_P \otimes I_{d_{\mathrm{bh}}})U|\psi\rangle\|^2 = X_1 / (X_1 + X_2)$, where $X_1 := \sum_{j=1}^{d_{\mathrm{bh}}} G_j \sim \mathrm{Gamma}(d_{\mathrm{bh}}, 1)$ and $X_2 := \sum_{j=d_{\mathrm{bh}}+1}^{d_{\mathrm{eff}}} G_j \sim \mathrm{Gamma}(d_{\mathrm{eff}} - d_{\mathrm{bh}}, 1)$ are independent. Hence $Y \sim \mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$, giving $\E[d_P Y] = d_P \cdot (d_{\mathrm{bh}}/d_{\mathrm{eff}}) = 1$ and $\Var(d_P Y) = d_P^2 \frac{d_{\mathrm{bh}}(d_{\mathrm{eff}} - d_{\mathrm{bh}})}{d_{\mathrm{eff}}^2(d_{\mathrm{eff}} + 1)} = \frac{d_P - 1}{d_{\mathrm{eff}} + 1}$.
+
+For~(iii), let $p = (1 + \varepsilon)q_P \in (q_P, 1)$. The upper-tail event $\{Y \ge p\}$ equals $\{(1 - p)X_1 - p X_2 \ge 0\}$. For any $t \in (0, (1-p)^{-1})$, Markov's inequality and $\E[e^{\lambda G_j}] = (1 - \lambda)^{-1}$ ($\lambda < 1$) yield
+\[
+\Prob(Y \ge p) \le \E\bigl[e^{t(1-p)X_1}\bigr]\,\E\bigl[e^{-tp X_2}\bigr] = (1 - t(1-p))^{-d_{\mathrm{bh}}} (1 + tp)^{-(d_{\mathrm{eff}} - d_{\mathrm{bh}})}.
+\]
+Setting the logarithmic derivative in $t$ to zero gives the unique minimizer $t^* = (p - q_P)/(p(1-p)) \in (0, (1-p)^{-1})$, for which $1 - t^*(1-p) = q_P / p$ and $1 + t^* p = (1 - q_P)/(1 - p)$. Substituting $t^*$ yields
+\[
+\Prob(Y \ge p) \le \Bigl(\frac{q_P}{p}\Bigr)^{-d_{\mathrm{bh}}}\Bigl(\frac{1 - q_P}{1 - p}\Bigr)^{-(d_{\mathrm{eff}} - d_{\mathrm{bh}})} = \exp\bigl(-d_{\mathrm{eff}}\,\DKL(q_P \,\|\, p)\bigr).
+\]
+Writing $\frac{1 - q_P}{1 - (1+\varepsilon)q_P} = \bigl(1 - \frac{\varepsilon q_P}{1 - q_P}\bigr)^{-1}$ and using the elementary inequality $-\ln(1 - u) \ge u$ for all $u < 1$ (valid here since $\frac{\varepsilon q_P}{1 - q_P} < 1$) gives
+\[
+d_{\mathrm{eff}}\,\DKL(q_P \,\|\, (1+\varepsilon)q_P) = d_{\mathrm{bh}}\Bigl(-\ln(1+\varepsilon) - \frac{1-q_P}{q_P}\ln\Bigl(1 - \frac{\varepsilon q_P}{1 - q_P}\Bigr)\Bigr) \ge d_{\mathrm{bh}}\bigl(\varepsilon - \ln(1+\varepsilon)\bigr),
+\]
+proving~\eqref{eq:chernoff_upper}. For the lower tail $p' = (1 - \varepsilon)q_P \in (0, q_P)$, applying Markov's inequality to $\{p' X_2 - (1 - p')X_1 \ge 0\}$ at $s^* = (q_P - p')/(p'(1-p')) \in (0, (p')^{-1})$ produces $\exp(-d_{\mathrm{eff}}\,\DKL(q_P \,\|\, p'))$, and applying $-\ln(1 - u) \ge u$ at $u = -\varepsilon q_P / (1 - q_P) < 0$ yields~\eqref{eq:chernoff_lower}.
+
+For~(iv), for any $|\phi\rangle, |\psi\rangle \in \mathcal{S}$, define \leavevmode\phantomsection\label{nt:ukpol}$u_k := |\phi\rangle + i^k |\psi\rangle$ ($k = 0, 1, 2, 3$). By the complex polarization identity,
+\[
+\langle \phi | (V^\dagger V - I) | \psi \rangle = \frac{1}{4}\sum_{k=0}^3 i^{-k}\bigl(\|V u_k\|^2 - \|u_k\|^2\bigr), \qquad \sum_{k=0}^3 \|u_k\|^2 = 4(\|\phi\|^2 + \|\psi\|^2) = 8.
+\]
+Hence if $|\|V \hat{u}\|^2 - 1| < \varepsilon/2$ holds for every normalized vector $\hat{u}$ in the collection $\mathcal{U}$ consisting of $\mathcal{S}$ and all nonzero normalized combinations $u_k / \|u_k\|$ across unordered pairs in $\mathcal{S}$, then $|\langle \phi | V^\dagger V | \psi \rangle - \langle \phi | \psi \rangle| < \frac{1}{4}\cdot 8 \cdot (\varepsilon/2) = \varepsilon$ for all $|\phi\rangle, |\psi\rangle \in \mathcal{S}$. Note $|\mathcal{U}| \le |\mathcal{S}| + 4\binom{|\mathcal{S}|}{2} \le 2|\mathcal{S}|^2$. For every $t \in (0, \frac{1}{2}]$, $t - \ln(1 + t) \ge \frac{t^2}{2(1+t)} \ge \frac{t^2}{3}$ and $-t - \ln(1 - t) \ge \frac{t^2}{2} > \frac{t^2}{3}$. Setting $t = \varepsilon/2$ in~\eqref{eq:chernoff_upper}--\eqref{eq:chernoff_lower} and taking a union bound over $\mathcal{U}$ yields
+\[
+\Prob\Bigl(\max_{|\phi\rangle, |\psi\rangle \in \mathcal{S}} |\langle \phi | V^\dagger V | \psi \rangle - \langle \phi | \psi \rangle| \ge \varepsilon\Bigr) \le 2|\mathcal{U}| \exp\Bigl(-d_{\mathrm{bh}}\,\frac{(\varepsilon/2)^2}{3}\Bigr) \le 4|\mathcal{S}|^2 \exp\Bigl(-\frac{d_{\mathrm{bh}}\,\varepsilon^2}{12}\Bigr),
+\]
+completing the proof.
+\end{proof}
+
+\begin{remark}[Macroscopic null states and effective bulk locality]\label{rem:null_states}
+Parts~(i) and~(iv) of \cref{thm:noniso_beta} quantify the central mechanism of non-isometric black-hole interior codes~\cite{AkersEngelhardtHarlowPeningtonVardhan22}: $V$ annihilates a macroscopic $(d_P - 1)d_{\mathrm{bh}}$-dimensional kernel of exact ``null states,'' yet any fixed finite set $\mathcal{S} \subset \HH_{\mathrm{eff}}$ of unit bulk states with cardinality $|\mathcal{S}| \ll \exp(e^{S_{\mathrm{bh}}}\varepsilon^2/24)$ avoids $\ker V$ and preserves all pairwise inner products to accuracy $\varepsilon$ with high probability (at least $1 - 4|\mathcal{S}|^2\exp(-e^{S_{\mathrm{bh}}}\varepsilon^2/12)$). \Cref{fig:noniso_beta,fig:noniso_compression} illustrate both the exact $\mathrm{Beta}$--Chernoff law and the flat co-isometric spectrum.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig07_noniso_beta_chernoff.pdf}
+\caption{(a)~Empirical density of $\|V|\psi\rangle\|^2$ ($8000$ Haar draws, $d_{\mathrm{bh}} = 16$, $d_P = 8$) matching the exact $\mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$ density (\cref{thm:noniso_beta}(ii), KS $= 0.0053$, $p = 0.976$). (b)~Exact finite-$d_P$ binary-KL Chernoff bound~\eqref{eq:chernoff_upper}--\eqref{eq:chernoff_lower} strictly tightening the universal Gamma tail bound.}
+\label{fig:noniso_beta}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig08_noniso_compression_nullspace.pdf}
+\caption{(a)~Maximum pairwise inner-product distortion over $60$ bulk states scaling as $O(d_{\mathrm{bh}}^{-1/2}) = O(e^{-S_{\mathrm{bh}}/2})$ across compression ratios $d_{\mathrm{eff}}/d_{\mathrm{bh}} \in \{2, 4, 8\}$ (\cref{thm:noniso_beta}(iv)). (b)~Deterministic flat singular spectrum $\sigma_1 = \dots = \sigma_{32} = \sqrt{d_P} = 2$ (error $1.11 \times 10^{-15}$) and macroscopic null space $\dim\ker V = 96$ (\cref{thm:noniso_beta}(i)).}
+\label{fig:noniso_compression}
+\end{figure}
+
+\section{Python's Lunch Jacobi Spectrum and Exponential Decoding Complexity}\label{sec:pythons_lunch}
+
+In a black-hole wormhole with a non-minimal extremal constriction (a ``Python's Lunch'')~\cite{BrownGharibyanPeningtonSusskind20,EngelhardtPeningtonShahbaziMoghaddam22}, the spatial geometry expands from the minimal QES throat of area \leavevmode\phantomsection\label{nt:PLareas}$A_{\min}$ through an interior bulge of maximal area $A_{\mathrm{bulge}}$ before narrowing to a locally minimal ``appetizer'' surface of area $A_{\mathrm{app}} > A_{\min}$. Writing $d_{\mathrm{in}} := e^{A_{\min} + S_{\mathrm{bulk}}}$, $d_{\mathrm{app}} := e^{A_{\mathrm{app}}}$, $d_{\mathrm{bulge}} := e^{A_{\mathrm{bulge}}}$, and post-selection factor $d_{\mathrm{post}} := d_{\mathrm{bulge}}/d_{\mathrm{app}} = e^{\Delta A_{\mathrm{PL}}}$ with \leavevmode\phantomsection\label{nt:dAPL}$\Delta A_{\mathrm{PL}} := A_{\mathrm{bulge}} - A_{\mathrm{app}} > 0$, the holographic map across the lunch takes the form
+\begin{equation}\label{eq:VPL_def}
+V_{\mathrm{PL}} := \sqrt{d_{\mathrm{post}}}\, T : \HH_{\mathrm{in}} \longrightarrow \HH_{\mathrm{app}}, \qquad T := (\langle 0|_P \otimes I_{d_{\mathrm{app}}})\, U W_{\mathrm{in}},
+\end{equation}
+where $W_{\mathrm{in}} : \HH_{\mathrm{in}} \to \HH_{\mathrm{bulge}}$ is an isometry, $U \in U(d_{\mathrm{bulge}})$ is a Haar-random bulge unitary, and $d_{\mathrm{in}} < d_{\mathrm{app}} < d_{\mathrm{bulge}}$. Set \leavevmode\phantomsection\label{nt:pqPL}$p_{\mathrm{PL}} := d_{\mathrm{in}}/d_{\mathrm{bulge}}$, $q_{\mathrm{PL}} := d_{\mathrm{app}}/d_{\mathrm{bulge}} = d_{\mathrm{post}}^{-1}$, and lunch fill fraction $r_{\mathrm{PL}} := p_{\mathrm{PL}}/q_{\mathrm{PL}} = d_{\mathrm{in}}/d_{\mathrm{app}} \in (0, 1)$.
+
+\begin{lemma}[Wachter Jacobi singular-value law and QES capacity blow-up]\label{lem:jacobi_pl}
+Consider the Python's Lunch encoding map~\eqref{eq:VPL_def} with $0 < p_{\mathrm{PL}} < q_{\mathrm{PL}} < 1$ and $p_{\mathrm{PL}} + q_{\mathrm{PL}} < 1$. Then:
+\begin{enumerate}
+\item[(i)] \emph{Finite-dimensional Jacobi ensemble:} The squared singular values $x_j := \sigma_j(T)^2 = q_{\mathrm{PL}}\,\sigma_j(V_{\mathrm{PL}})^2 \in (0, 1)$ ($1 \le j \le d_{\mathrm{in}}$) follow the classical complex Jacobi (MANOVA) joint probability density proportional to $\prod_{j < k}(x_j - x_k)^2 \prod_{j=1}^{d_{\mathrm{in}}} x_j^{d_{\mathrm{app}} - d_{\mathrm{in}}} (1 - x_j)^{d_{\mathrm{bulge}} - d_{\mathrm{app}} - d_{\mathrm{in}}}$~\cite{CollinsSniady06}.
+\item[(ii)] \emph{Wachter asymptotic singular-value density:} By Wachter's limit law for free projections~\cite{Wachter80}, as $d_{\mathrm{in}}, d_{\mathrm{app}}, d_{\mathrm{bulge}} \to \infty$ with fixed $(p_{\mathrm{PL}}, q_{\mathrm{PL}})$, the empirical singular-value measure of $V_{\mathrm{PL}}$ converges weakly almost surely to the density supported on $[\sigma_-, \sigma_+]$:
+\begin{equation}\label{eq:jacobi_density}
+\sigma_\pm := \sqrt{1 - p_{\mathrm{PL}}} \pm \sqrt{\frac{p_{\mathrm{PL}}(1 - q_{\mathrm{PL}})}{q_{\mathrm{PL}}}}, \qquad \rho_{\mathrm{PL}}(\sigma) := \frac{\sqrt{(\sigma_+^2 - \sigma^2)(\sigma^2 - \sigma_-^2)}}{\pi r_{\mathrm{PL}}\,\sigma\,(1 - q_{\mathrm{PL}}\sigma^2)}\,\mathbf{1}_{(\sigma_-, \sigma_+)}(\sigma),
+\end{equation}
+which satisfies the exact normalization $\int_{\sigma_-}^{\sigma_+} \rho_{\mathrm{PL}}(\sigma)\,d\sigma = 1$.
+\item[(iii)] \emph{Condition-number divergence at QES capacity saturation:} As $r_{\mathrm{PL}} = d_{\mathrm{in}}/d_{\mathrm{app}} \to 1^-$ at fixed $q_{\mathrm{PL}} \in (0, \tfrac{1}{2})$ (so $p_{\mathrm{PL}} + q_{\mathrm{PL}} = (1 + r_{\mathrm{PL}})q_{\mathrm{PL}} < 1$ holds throughout the limit), the minimum singular value collapses linearly and the asymptotic condition number diverges as
+\begin{align}
+\sigma_- &= \frac{1 - r_{\mathrm{PL}}}{\sqrt{1 - q_{\mathrm{PL}} r_{\mathrm{PL}}} + \sqrt{r_{\mathrm{PL}}(1 - q_{\mathrm{PL}})}} = \frac{1 - r_{\mathrm{PL}}}{2\sqrt{1 - q_{\mathrm{PL}}}} + O\bigl((1 - r_{\mathrm{PL}})^2\bigr), \nonumber \\
+\kappa_{\mathrm{asym}} &:= \frac{\sigma_+}{\sigma_-} = \frac{4(1 - q_{\mathrm{PL}})}{1 - r_{\mathrm{PL}}} + O(1). \label{eq:kappa_blowup}
+\end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Because $T$ is a $d_{\mathrm{app}} \times d_{\mathrm{in}}$ subblock of a Haar-random $d_{\mathrm{bulge}} \times d_{\mathrm{bulge}}$ unitary (by unitary invariance we may take $W_{\mathrm{in}}$ to select the first $d_{\mathrm{in}}$ columns), $T^\dagger T$ is the canonical complex Jacobi matrix $P_{\mathrm{in}} U^\dagger P_{\mathrm{app}} U P_{\mathrm{in}}$ restricted to $\HH_{\mathrm{in}}$. Standard unitary-truncation Jacobian computation (Collins--\'Sniady~\cite{CollinsSniady06}) yields the exact joint eigenvalue density in~(i) whenever $d_{\mathrm{bulge}} \ge d_{\mathrm{app}} + d_{\mathrm{in}}$.
+
+In the scaling limit $p_{\mathrm{PL}} = d_{\mathrm{in}}/d_{\mathrm{bulge}}$, $q_{\mathrm{PL}} = d_{\mathrm{app}}/d_{\mathrm{bulge}}$, Wachter's limit theorem~\cite{Wachter80} (equivalently the free multiplicative convolution of two projections of weights $p_{\mathrm{PL}}$ and $q_{\mathrm{PL}}$) gives the limiting empirical distribution of $x = q_{\mathrm{PL}}\sigma^2$ on $[x_-, x_+]$ with \leavevmode\phantomsection\label{nt:xpm}$x_\pm := \bigl(\sqrt{q_{\mathrm{PL}}(1 - p_{\mathrm{PL}})} \pm \sqrt{p_{\mathrm{PL}}(1 - q_{\mathrm{PL}})}\bigr)^2 = q_{\mathrm{PL}}\sigma_\pm^2$:
+\[
+\rho_X(x) = \frac{\sqrt{(x_+ - x)(x - x_-)}}{2\pi p_{\mathrm{PL}}\,x(1 - x)}\,\mathbf{1}_{(x_-, x_+)}(x).
+\]
+Changing variables via $x = q_{\mathrm{PL}}\sigma^2$, $dx = 2 q_{\mathrm{PL}}\sigma\,d\sigma$ directly yields~\eqref{eq:jacobi_density}. To verify normalization analytically, split $\frac{1}{x(1-x)} = \frac{1}{x} + \frac{1}{1-x}$ and apply the elementary integral $\frac{1}{\pi}\int_a^b \frac{\sqrt{(b-x)(x-a)}}{x}\,dx = \frac{a+b}{2} - \sqrt{ab}$ ($0 < a < b$). Here $x_+ + x_- = 2q_{\mathrm{PL}}(1 - p_{\mathrm{PL}}) + 2p_{\mathrm{PL}}(1 - q_{\mathrm{PL}})$, $\sqrt{x_+ x_-} = q_{\mathrm{PL}} - p_{\mathrm{PL}}$ (since $q_{\mathrm{PL}} > p_{\mathrm{PL}}$), and $1 - x_\pm = \bigl(\sqrt{(1-p_{\mathrm{PL}})(1-q_{\mathrm{PL}})} \mp \sqrt{p_{\mathrm{PL}} q_{\mathrm{PL}}}\bigr)^2$, giving $\sqrt{(1 - x_+)(1 - x_-)} = 1 - p_{\mathrm{PL}} - q_{\mathrm{PL}}$ (since $p_{\mathrm{PL}} + q_{\mathrm{PL}} < 1$). Summing the two terms yields
+\[
+\int_{\sigma_-}^{\sigma_+} \rho_{\mathrm{PL}}(\sigma)\,d\sigma = \frac{1}{2 p_{\mathrm{PL}}}\Bigl[\frac{x_+ + x_-}{2} - (q_{\mathrm{PL}} - p_{\mathrm{PL}}) + \frac{2 - x_+ - x_-}{2} - (1 - p_{\mathrm{PL}} - q_{\mathrm{PL}})\Bigr] = \frac{2 p_{\mathrm{PL}}}{2 p_{\mathrm{PL}}} = 1.
+\]
+For~(iii), rationalizing $\sigma_- = \sqrt{1 - q_{\mathrm{PL}} r_{\mathrm{PL}}} - \sqrt{r_{\mathrm{PL}}(1 - q_{\mathrm{PL}})}$ gives $(1 - q_{\mathrm{PL}} r_{\mathrm{PL}}) - r_{\mathrm{PL}}(1 - q_{\mathrm{PL}}) = 1 - r_{\mathrm{PL}}$ in the numerator and $\sqrt{1 - q_{\mathrm{PL}} r_{\mathrm{PL}}} + \sqrt{r_{\mathrm{PL}}(1 - q_{\mathrm{PL}})} \to 2\sqrt{1 - q_{\mathrm{PL}}}$ in the denominator, while $\sigma_+ \to 2\sqrt{1 - q_{\mathrm{PL}}}$, proving~\eqref{eq:kappa_blowup}.
+\end{proof}
+
+We now establish the exponential $e^{\Delta A_{\mathrm{PL}}/2}$ decoding upper bound and associated preimage-search adversary lower bound across a Python's Lunch constriction.
+
+\begin{theorem}[Exponential Python's Lunch decoding upper bound and preimage-search lower bound]\label{thm:pythons_lunch_complexity}
+Consider the Python's Lunch encoding $V_{\mathrm{PL}} = \sqrt{d_{\mathrm{post}}}\,P_{\mathrm{target}} U W_{\mathrm{in}}$ on $\HH_{\mathrm{bulge}}$ with $d_{\mathrm{post}} = e^{\Delta A_{\mathrm{PL}}} \ge 4$, target projector \leavevmode\phantomsection\label{nt:Ptarg}$P_{\mathrm{target}} := |0\rangle\langle 0|_P \otimes I_{d_{\mathrm{app}}}$, and input projector $P_{\mathrm{in}} := W_{\mathrm{in}} W_{\mathrm{in}}^\dagger$.
+\begin{enumerate}
+\item[(i)] \emph{Deterministic upper bound via Oblivious Amplitude Amplification (OAA):} Suppose $\|V_{\mathrm{PL}}^\dagger V_{\mathrm{PL}} - I_{d_{\mathrm{in}}}\|_\infty \le \eta < \frac{1}{2}$, and define the OAA iterate \leavevmode\phantomsection\label{nt:GOAA}$G_{\mathrm{OAA}} := -U(I - 2 P_{\mathrm{in}})U^\dagger(I - 2 P_{\mathrm{target}})$ (one query each to $U$ and $U^\dagger$). Let $T = \sum_{j=1}^{d_{\mathrm{in}}} \sin\theta_j\,|u_j\rangle\langle v_j|$ be the singular-value decomposition of $T = P_{\mathrm{target}} U W_{\mathrm{in}}$ with $\theta_j \in (0, \pi/2)$. Then for every integer $Q \ge 0$ and every $j$,
+\begin{equation}\label{eq:oaa_rotation}
+G_{\mathrm{OAA}}^Q (U|v_j\rangle) = \sin((2Q + 1)\theta_j)\,|u_j\rangle + \cos((2Q + 1)\theta_j)\,|u_j^\perp\rangle,
+\end{equation}
+where $|u_j^\perp\rangle = (I - P_{\mathrm{target}})U|v_j\rangle / \cos\theta_j$. Choosing $Q_{\mathrm{OAA}} := \bigl\lfloor \frac{\pi}{4}\sqrt{d_{\mathrm{post}}} \bigr\rfloor = \bigl\lfloor \frac{\pi}{4}e^{\Delta A_{\mathrm{PL}}/2} \bigr\rfloor$ yields
+\begin{equation}\label{eq:oaa_fidelity}
+\min_{|\psi\rangle \in \HH_{\mathrm{in}},\, \||\psi\rangle\| = 1} \bigl\|P_{\mathrm{target}}\, G_{\mathrm{OAA}}^{Q_{\mathrm{OAA}}} U W_{\mathrm{in}} |\psi\rangle\bigr\|^2 \ge 1 - \Bigl(\frac{\pi}{2}\eta + \frac{3}{\sqrt{d_{\mathrm{post}}}}\Bigr)^2,
+\end{equation}
+implementing post-selected encoding and its inverse $W_{\mathrm{in}}^\dagger U^\dagger (G_{\mathrm{OAA}}^\dagger)^{Q_{\mathrm{OAA}}}$ with $Q_{\mathrm{OAA}} = \frac{\pi}{4} e^{\Delta A_{\mathrm{PL}}/2}(1 + O(e^{-\Delta A_{\mathrm{PL}}/2}))$ oracle calls.
+\item[(ii)] \emph{BBBV adversary lower bound for unstructured post-selection preimage search:} Let $\{\mathcal{M}_y\}_{y=0}^{d_{\mathrm{post}}-1}$ be an orthogonal partition of $\HH_{\mathrm{bulge}}$ into $d_{\mathrm{post}}$ subspaces of dimension $d_{\mathrm{app}}$ (modeling the $d_{\mathrm{post}}$ candidate preimage subspaces $U^\dagger(|y\rangle_P \otimes \HH_{\mathrm{app}})$ when the marked sector $y$ is hidden), with phase-reflection oracle $O_y := I - 2\Pi_{\mathcal{M}_y}$. Any quantum search algorithm making $Q$ adaptive queries to $O_y$ from a $y$-independent initial state $|\phi_0\rangle$ that outputs a state $|\phi_Q^{(y)}\rangle$ satisfying $\min_y \|\Pi_{\mathcal{M}_y}|\phi_Q^{(y)}\rangle\| \ge \sqrt{1 - \delta}$ ($\delta \in [0, 1 - d_{\mathrm{post}}^{-1})$) requires at least
+\begin{equation}\label{eq:bbbv_lower}
+Q \ge \frac{\sqrt{1 - \delta} - d_{\mathrm{post}}^{-1/2}}{2}\,\sqrt{d_{\mathrm{post}}} = \frac{\sqrt{1 - \delta} - e^{-\Delta A_{\mathrm{PL}}/2}}{2}\,e^{\Delta A_{\mathrm{PL}}/2}
+\end{equation}
+queries.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), write $U|v_j\rangle = \sin\theta_j\,|u_j\rangle + \cos\theta_j\,|u_j^\perp\rangle$. Since $T^\dagger |u_j\rangle = \sin\theta_j\,|v_j\rangle$, we have $P_{\mathrm{in}} U^\dagger |u_j\rangle = W_{\mathrm{in}} T^\dagger |u_j\rangle = \sin\theta_j\, W_{\mathrm{in}}|v_j\rangle$, and consequently $U P_{\mathrm{in}} U^\dagger |u_j\rangle = \sin\theta_j\,U|v_j\rangle$ (identifying $|v_j\rangle$ with $W_{\mathrm{in}}|v_j\rangle \in \mathrm{ran}\,W_{\mathrm{in}}$). Because $U|v_j\rangle$ is orthogonal to $|u_k\rangle$ for $k \ne j$ and $U P_{\mathrm{in}} U^\dagger (U|v_j\rangle) = U|v_j\rangle$, the $2$-dimensional plane \leavevmode\phantomsection\label{nt:PjR12}$\mathcal{P}_j := \mathrm{span}\{|u_j\rangle, |u_j^\perp\rangle\}$ is invariant under both $R_1 := I - 2 P_{\mathrm{target}}$ (which negates $|u_j\rangle$ and fixes $|u_j^\perp\rangle$) and $R_2 := -U(I - 2 P_{\mathrm{in}})U^\dagger = 2 U P_{\mathrm{in}} U^\dagger - I$ (which fixes $U|v_j\rangle$ and negates $\cos\theta_j|u_j\rangle - \sin\theta_j|u_j^\perp\rangle$). The product of two reflections separated by angle $\theta_j$ is an exact rotation by $2\theta_j$ in $\mathcal{P}_j$~\cite{BrassardHoyerMoscaTapp02}, yielding~\eqref{eq:oaa_rotation} by induction on $Q$.
+
+Since $\|V_{\mathrm{PL}}^\dagger V_{\mathrm{PL}} - I\|_\infty \le \eta < \frac{1}{2}$, every singular value obeys $|\sin^2\theta_j - d_{\mathrm{post}}^{-1}| \le \eta d_{\mathrm{post}}^{-1}$, hence $|\sin\theta_j - d_{\mathrm{post}}^{-1/2}| \le \eta d_{\mathrm{post}}^{-1/2}$ and $\sin\theta_j \le \sqrt{(1 + \eta)/d_{\mathrm{post}}} \le \sqrt{3/8}$. On $[0, \sqrt{3/8}]$, $(1 - x^2)(1 + \frac{3}{4}x^2)^2 = 1 + \frac{1}{2}x^2 - \frac{15}{16}x^4 - \frac{9}{16}x^6 \ge 1$ (since $\frac{1}{2} - \frac{15}{16}\cdot\frac{3}{8} - \frac{9}{16}\cdot\frac{9}{64} > 0.069 > 0$), so $\frac{d}{dx}(\arcsin x - x - \frac{1}{4}x^3) \le 0$ and thus $x \le \arcsin x \le x + \frac{1}{4}x^3$. Because $\frac{1}{4}\sin^3\theta_j \le \frac{1}{4}(3/2)^{3/2} d_{\mathrm{post}}^{-3/2} < 0.46\,d_{\mathrm{post}}^{-3/2} < d_{\mathrm{post}}^{-3/2}$, we obtain
+\[
+\bigl|\theta_j - d_{\mathrm{post}}^{-1/2}\bigr| \le \eta d_{\mathrm{post}}^{-1/2} + d_{\mathrm{post}}^{-3/2}.
+\]
+Because $Q_{\mathrm{OAA}} = \lfloor \frac{\pi}{4}\sqrt{d_{\mathrm{post}}} \rfloor$ satisfies $\frac{\pi}{4}\sqrt{d_{\mathrm{post}}} - 1 < Q_{\mathrm{OAA}} \le \frac{\pi}{4}\sqrt{d_{\mathrm{post}}}$, we have $\frac{\pi}{2}\sqrt{d_{\mathrm{post}}} - 1 < 2Q_{\mathrm{OAA}} + 1 \le \frac{\pi}{2}\sqrt{d_{\mathrm{post}}} + 1$, hence $|(2Q_{\mathrm{OAA}} + 1)d_{\mathrm{post}}^{-1/2} - \frac{\pi}{2}| \le d_{\mathrm{post}}^{-1/2}$. By the triangle inequality, since $d_{\mathrm{post}} \ge 4$ and $\eta < \frac{1}{2}$,
+\[
+\Bigl|(2Q_{\mathrm{OAA}} + 1)\theta_j - \frac{\pi}{2}\Bigr| \le \frac{\pi}{2}\eta + \frac{1 + \eta + \frac{\pi}{2}d_{\mathrm{post}}^{-1/2} + d_{\mathrm{post}}^{-1}}{\sqrt{d_{\mathrm{post}}}} < \frac{\pi}{2}\eta + \frac{3}{\sqrt{d_{\mathrm{post}}}},
+\]
+where the last inequality uses $1 + \eta + \frac{\pi}{2}d_{\mathrm{post}}^{-1/2} + d_{\mathrm{post}}^{-1} < 1 + \frac{1}{2} + \frac{\pi}{4} + \frac{1}{4} < 2.54 < 3$. Since $\sin^2(\frac{\pi}{2} - \alpha) = \cos^2\alpha \ge 1 - \alpha^2$ for all real $\alpha$, expanding $|\psi\rangle = \sum_j c_j |v_j\rangle$ and using orthogonality of $\{|u_j\rangle\}$ proves~\eqref{eq:oaa_fidelity}.
+
+For~(ii), let $|\phi_k^{(y)}\rangle$ be the algorithm's state just before the $(k+1)$-th query to $O_y$ ($k = 0, \dots, Q - 1$), and let $|\phi_k^{\mathrm{ref}}\rangle$ be the corresponding state under the identity reference oracle \leavevmode\phantomsection\label{nt:Oref}$O_{\mathrm{ref}} = I$ (applying the same interleaved algorithm unitaries $A_0, \dots, A_Q$). By the Bennett--Bernstein--Brassard--Vazirani hybrid telescoping identity~\cite{BennettBernsteinBrassardVazirani97},
+\[
+\bigl\||\phi_Q^{(y)}\rangle - |\phi_Q^{\mathrm{ref}}\rangle\bigr\| \le \sum_{k=0}^{Q-1} \bigl\|(O_y - I)|\phi_k^{\mathrm{ref}}\rangle\bigr\| = 2\sum_{k=0}^{Q-1} \bigl\|\Pi_{\mathcal{M}_y}|\phi_k^{\mathrm{ref}}\rangle\bigr\|.
+\]
+Squaring, applying Cauchy--Schwarz over $k$, averaging over $y \in \{0, \dots, d_{\mathrm{post}}-1\}$, and using the orthogonal resolution $\sum_{y=0}^{d_{\mathrm{post}}-1} \Pi_{\mathcal{M}_y} = I_{\HH_{\mathrm{bulge}}}$ yields
+\[
+\frac{1}{d_{\mathrm{post}}}\sum_{y=0}^{d_{\mathrm{post}}-1} \bigl\||\phi_Q^{(y)}\rangle - |\phi_Q^{\mathrm{ref}}\rangle\bigr\|^2 \le \frac{4Q}{d_{\mathrm{post}}}\sum_{k=0}^{Q-1} \sum_{y=0}^{d_{\mathrm{post}}-1} \bigl\|\Pi_{\mathcal{M}_y}|\phi_k^{\mathrm{ref}}\rangle\bigr\|^2 = \frac{4 Q^2}{d_{\mathrm{post}}}.
+\]
+Conversely, for every $y$, the triangle inequality and $\min_y \|\Pi_{\mathcal{M}_y}|\phi_Q^{(y)}\rangle\| \ge \sqrt{1 - \delta}$ imply
+\[
+\bigl\||\phi_Q^{(y)}\rangle - |\phi_Q^{\mathrm{ref}}\rangle\bigr\| \ge \bigl\|\Pi_{\mathcal{M}_y}(|\phi_Q^{(y)}\rangle - |\phi_Q^{\mathrm{ref}}\rangle)\bigr\| \ge \sqrt{1 - \delta} - \bigl\|\Pi_{\mathcal{M}_y}|\phi_Q^{\mathrm{ref}}\rangle\bigr\|.
+\]
+Averaging over $y$ and applying Cauchy--Schwarz on both sides (noting $\frac{1}{d_{\mathrm{post}}}\sum_y \|\Pi_{\mathcal{M}_y}|\phi_Q^{\mathrm{ref}}\rangle\| \le d_{\mathrm{post}}^{-1/2}$) yields
+\[
+\frac{2Q}{\sqrt{d_{\mathrm{post}}}} \ge \Bigl(\frac{1}{d_{\mathrm{post}}}\sum_{y=0}^{d_{\mathrm{post}}-1} \bigl\||\phi_Q^{(y)}\rangle - |\phi_Q^{\mathrm{ref}}\rangle\bigr\|^2\Bigr)^{1/2} \ge \sqrt{1 - \delta} - \frac{1}{\sqrt{d_{\mathrm{post}}}},
+\]
+which rearranges directly to~\eqref{eq:bbbv_lower}.
+\end{proof}
+
+\begin{remark}[Oracle models and white-box circuit complexity]\label{rem:pl_whitebox}
+\Cref{thm:pythons_lunch_complexity}(i) gives an explicit $O(e^{\Delta A_{\mathrm{PL}}/2})$ deterministic OAA upper bound using $(U, U^\dagger)$ queries when the post-selection projector $P_{\mathrm{target}}$ is known, while \cref{thm:pythons_lunch_complexity}(ii) establishes an $\Omega(e^{\Delta A_{\mathrm{PL}}/2})$ adversary lower bound for the distinct but closely related problem of locating an unknown preimage subspace $\mathcal{M}_y$ via phase-reflection queries $O_y$; both share the exact geometric exponent $\frac{1}{2}\Delta A_{\mathrm{PL}}$ of Susskind's Python's Lunch conjecture~\cite{StanfordSusskind14,Susskind16,BrownGharibyanPeningtonSusskind20,EngelhardtPeningtonShahbaziMoghaddam22}. Proving unconditional super-polynomial \emph{white-box} gate lower bounds for explicit polynomial-depth bulk circuits remains linked to cryptographic pseudorandomness barriers (Section~\ref{sec:open}). \Cref{fig:pl_jacobi,fig:pl_kappa,fig:pl_oaa} verify \cref{lem:jacobi_pl} and \cref{thm:pythons_lunch_complexity}.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig09_pythons_lunch_jacobi_spectrum.pdf}
+\caption{(a)~Python's Lunch wormhole constriction geometry showing minimal throat $A_{\min}$, bulge $A_{\mathrm{bulge}}$, appetizer $A_{\mathrm{app}}$, and post-selection gap $\Delta A_{\mathrm{PL}} = A_{\mathrm{bulge}} - A_{\mathrm{app}}$. (b)~Exact Jacobi singular-value density~\eqref{eq:jacobi_density} (\cref{lem:jacobi_pl}(ii), 60-digit ARB norm error $2.80 \times 10^{-60}$) matching $40$ Haar draws at $(d_{\mathrm{in}}, d_{\mathrm{app}}, d_{\mathrm{bulge}}) = (60, 180, 720)$.}
+\label{fig:pl_jacobi}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig10_pythons_lunch_condition_blowup.pdf}
+\caption{(a)~Condition-number divergence $\kappa(V_{\mathrm{PL}}) \sim 4(1-q_{\mathrm{PL}})/(1-r_{\mathrm{PL}})$ as the lunch fill fraction $r_{\mathrm{PL}} = d_{\mathrm{in}}/d_{\mathrm{app}}$ approaches QES saturation $r_{\mathrm{PL}} \to 1^-$ (\cref{lem:jacobi_pl}(iii)). (b)~Exact linear collapse of the lower singular edge $\sigma_-(V_{\mathrm{PL}})$.}
+\label{fig:pl_kappa}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig11_pythons_lunch_oaa_bbbv.pdf}
+\caption{(a)~Direct Oblivious Amplitude Amplification trajectory at $d_{\mathrm{post}} = 64$ matching $\sin^2((2Q+1)\theta)$ to $7.88 \times 10^{-15}$ (\cref{thm:pythons_lunch_complexity}(i)). (b)~Exponential $e^{\Delta A_{\mathrm{PL}}/2}$ scaling comparing the deterministic OAA upper bound $\frac{\pi}{4}e^{\Delta A_{\mathrm{PL}}/2}$ (\cref{thm:pythons_lunch_complexity}(i)), the empirical minimum query count achieving worst-case fidelity $\ge 0.85$ on $\eta$-bounded Haar instances ($\eta \le 0.12$, $d_{\mathrm{in}} = 2$, $d_{\mathrm{app}} = 96$), and the unstructured preimage-search BBBV lower bound~\eqref{eq:bbbv_lower} ($\delta = 0.15$, \cref{thm:pythons_lunch_complexity}(ii)).}
+\label{fig:pl_oaa}
+\end{figure}
+
+\section{Twirled Petz Recovery and Sharp $U(1)$-Covariant Eastin--Knill Floor}\label{sec:petz_covariant}
+
+We now connect approximate entanglement-wedge recovery from JLMS relative-entropy deficits with the fundamental accuracy obstruction imposed by transversal continuous symmetries. Let \leavevmode\phantomsection\label{nt:Nchan}$\NN_{\mathrm{w}} : \DD(\HH_a) \to \DD(\HH_A)$ be a noisy holographic encoding channel, let $\sigma_a \in \DD(\HH_a)$ be a full-rank reference state with $\sigma_A := \NN_{\mathrm{w}}(\sigma_a)$ invertible on its support, and define the universal twirled Petz recovery channel~\cite{Petz88,JungeRennerSutterWildeWinter18,CotlerHaydenPeningtonSaltonSwingleWalter19}
+\begin{align}
+\RR_{\mathrm{Petz}}(Y) &:= \int_{-\infty}^{\infty} \beta_0(t)\, \sigma_a^{(1 - it)/2}\, \NN_{\mathrm{w}}^\dagger\!\bigl(\sigma_A^{-(1 - it)/2}\, Y\, \sigma_A^{-(1 + it)/2}\bigr)\, \sigma_a^{(1 + it)/2}\,dt, \nonumber \\
+\beta_0(t) &:= \frac{\pi}{2(\cosh(\pi t) + 1)}. \label{eq:twirled_petz}
+\end{align}
+For Uhlmann fidelity $F(\rho, \sigma) := \|\sqrt{\rho}\sqrt{\sigma}\|_1$, define the entanglement purified error of a single-site erasure channel $\EE_j(\rho) := \Tr_j(V\rho V^\dagger)$ on a $2$-dimensional logical subspace $\HH_L = \mathrm{span}\{|0_L\rangle, |1_L\rangle\}$ (with maximally entangled reference purification $|\Phi^+\rangle_{RL} = \frac{1}{\sqrt{2}}(|0\rangle_R |0_L\rangle + |1\rangle_R |1_L\rangle)$) by
+\begin{equation}\label{eq:eps_ent_def}
+\varepsilon_j := \inf_{\RR_j\;\mathrm{CPTP}} \sqrt{1 - F_e(\RR_j \circ \EE_j)^2}, \qquad F_e(\RR_j \circ \EE_j)^2 := \langle \Phi^+_{RL} | (I_R \otimes (\RR_j \circ \EE_j))(|\Phi^+\rangle\langle\Phi^+|_{RL}) | \Phi^+_{RL} \rangle.
+\end{equation}
+
+\begin{theorem}[Universal twirled Petz recovery and elementary proof of the Zhou--Liu--Jiang $U(1)$-covariant floor]\label{thm:petz_covariant}
+The following two quantitative bounds hold:
+\begin{enumerate}
+\item[(i)] \emph{Universal twirled Petz recovery from approximate JLMS~\cite{JungeRennerSutterWildeWinter18,CotlerHaydenPeningtonSaltonSwingleWalter19}:} The map $\RR_{\mathrm{Petz}}$ in~\eqref{eq:twirled_petz} is completely positive and trace-preserving (with $\int_{-\infty}^\infty \beta_0(t)\,dt = 1$), independent of $\rho_a$, and satisfies $\RR_{\mathrm{Petz}}(\sigma_A) = \sigma_a$. For every $\rho_a \in \DD(\HH_a)$ with JLMS relative-entropy deficit \leavevmode\phantomsection\label{nt:dJLMS}$\delta_{\mathrm{JLMS}} := D(\rho_a \| \sigma_a) - D(\NN_{\mathrm{w}}(\rho_a) \| \NN_{\mathrm{w}}(\sigma_a)) \ge 0$,
+\begin{equation}\label{eq:petz_bound}
+F\bigl(\rho_a,\, (\RR_{\mathrm{Petz}} \circ \NN_{\mathrm{w}})(\rho_a)\bigr) \ge \exp\!\Bigl(-\frac{\delta_{\mathrm{JLMS}}}{2}\Bigr), \qquad \bigl\|\rho_a - (\RR_{\mathrm{Petz}} \circ \NN_{\mathrm{w}})(\rho_a)\bigr\|_1 \le 2\sqrt{1 - e^{-\delta_{\mathrm{JLMS}}}}.
+\end{equation}
+\item[(ii)] \emph{Constant-sharp $U(1)$-covariant single-erasure floor~\cite{ZhouLiuJiang21} (elementary Uhlmann--Stinespring proof):} Let $V : \HH_{\mathrm{bulk}} \to \bigotimes_{j=1}^n \HH_j$ be a $U(1)$-covariant isometry satisfying $V e^{i\theta Q_{\mathrm{bulk}}} = \bigl(\bigotimes_{j=1}^n e^{i\theta Q_j}\bigr) V$ for all $\theta \in \R$, where $Q_{\mathrm{bulk}}$ has eigenvalues $q_{\min} < q_{\max}$ on orthogonal states $|0_L\rangle, |1_L\rangle \in \HH_{\mathrm{bulk}}$ with spread \leavevmode\phantomsection\label{nt:DQbulk}$\Delta Q_{\mathrm{bulk}} := q_{\max} - q_{\min} > 0$, and each bounded local charge $Q_j$ has spectral spread $\Delta Q_j := \lambda_{\max}(Q_j) - \lambda_{\min}(Q_j) > 0$. Then the optimal single-site erasure purified errors~\eqref{eq:eps_ent_def} on $\HH_L = \mathrm{span}\{|0_L\rangle, |1_L\rangle\}$ obey
+\begin{equation}\label{eq:covariant_floor}
+\sum_{j=1}^n \Delta Q_j\,\varepsilon_j \ge \frac{\Delta Q_{\mathrm{bulk}}}{2}, \qquad \max_{1 \le j \le n} \varepsilon_j \ge \frac{\Delta Q_{\mathrm{bulk}}}{2\sum_{j=1}^n \Delta Q_j},
+\end{equation}
+matching the exact erasure floor of Zhou, Liu, and Jiang~\cite{ZhouLiuJiang21} (see also~\cite{FaistNezamiAlbertSaltonPastawskiHaydenPreskill20,KubicaDD21}) without quantum metrological machinery.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), substituting $u = \pi t/2$ gives $\beta_0(t) = \frac{\pi}{4}\operatorname{sech}^2(\frac{\pi t}{2})$ and $\int_{-\infty}^\infty \beta_0(t)\,dt = \bigl[\frac{1}{2}\tanh(\frac{\pi t}{2})\bigr]_{-\infty}^\infty = 1$. Since each rotated Petz integrand $\RR_{\mathrm{Petz}}^{(t)}$ is CPTP and maps $\sigma_A$ to $\sigma_a$, their convex mixture $\RR_{\mathrm{Petz}}$ is CPTP and fixes $\sigma_a$. By the universal recovery theorem of Junge, Renner, Sutter, Wilde, and Winter~\cite{JungeRennerSutterWildeWinter18} (extending~\cite{FawziRenner15,BertaFawziTomamichel16,Sutter18} and applied to holographic wedges in~\cite{CotlerHaydenPeningtonSaltonSwingleWalter19}),
+\[
+D(\rho_a \| \sigma_a) - D(\NN_{\mathrm{w}}(\rho_a) \| \NN_{\mathrm{w}}(\sigma_a)) \ge -2\ln F\bigl(\rho_a,\, (\RR_{\mathrm{Petz}} \circ \NN_{\mathrm{w}})(\rho_a)\bigr),
+\]
+which rearranges to the fidelity bound in~\eqref{eq:petz_bound}. The trace-distance bound follows immediately from the Fuchs--van de Graaf inequality $\|\rho - \tau\|_1 \le 2\sqrt{1 - F(\rho, \tau)^2}$.
+
+For~(ii), shift each local charge operator by the scalar \leavevmode\phantomsection\label{nt:cjQt}$c_j := \frac{1}{2}(\lambda_{\max}(Q_j) + \lambda_{\min}(Q_j))$ so that $\widetilde{Q}_j := Q_j - c_j I_j$ satisfies $\|\widetilde{Q}_j\|_\infty = \Delta Q_j / 2$. Set $|\psi_a\rangle = V|a_L\rangle$ and $\rho_{j,a} := \Tr_{\bar{j}}(|\psi_a\rangle\langle\psi_a|)$ for $a \in \{0, 1\}$. Differentiating the $U(1)$ covariance identity at $\theta = 0$ gives $\bigl(\sum_{j=1}^n Q_j\bigr) V = V Q_{\mathrm{bulk}}$, so taking expectations in $|\psi_1\rangle$ and $|\psi_0\rangle$ (where the shifts $\sum_j c_j$ cancel) yields
+\begin{equation}\label{eq:charge_holder}
+\Delta Q_{\mathrm{bulk}} = \sum_{j=1}^n \Tr\bigl(\widetilde{Q}_j(\rho_{j,1} - \rho_{j,0})\bigr) \le \sum_{j=1}^n \|\widetilde{Q}_j\|_\infty \|\rho_{j,1} - \rho_{j,0}\|_1 = \sum_{j=1}^n \Delta Q_j \cdot \frac{1}{2}\|\rho_{j,1} - \rho_{j,0}\|_1.
+\end{equation}
+We now prove that for every site $j$, $\frac{1}{2}\|\rho_{j,1} - \rho_{j,0}\|_1 \le 2\varepsilon_j$ by an elementary Uhlmann--Stinespring argument. Fix any recovery channel $\RR_j : \DD(\HH_{\bar{j}}) \to \DD(\HH_L)$ with entanglement fidelity $F_e = F_e(\RR_j \circ \EE_j)$ and Stinespring isometry $W_{\RR} : \HH_{\bar{j}} \to \HH_L \otimes \HH_{E'}$. Let $|\Psi_{R\bar{j}j}\rangle = (I_R \otimes V)|\Phi^+\rangle_{RL} = \frac{1}{\sqrt{2}}(|0\rangle_R|\psi_0\rangle_{\bar{j}j} + |1\rangle_R|\psi_1\rangle_{\bar{j}j})$. Then $|\widetilde{\Psi}\rangle = (I_R \otimes W_{\RR} \otimes I_j)|\Psi_{R\bar{j}j}\rangle$ is a purification of $(I_R \otimes (\RR_j \circ \EE_j))(|\Phi^+\rangle\langle\Phi^+|_{RL})$ on $\HH_R \otimes \HH_L \otimes \HH_{E'} \otimes \HH_j$. By Uhlmann's theorem~\cite{KretschmannSchlingemannWerner08}, there exists a unit vector $|\eta\rangle \in \HH_{E'} \otimes \HH_j$ such that
+\[
+\bigl|\langle \Phi^+_{RL} \otimes \eta_{E'j} \,|\, \widetilde{\Psi} \rangle\bigr| = F_e.
+\]
+Tracing out $\HH_L \otimes \HH_{E'}$ sends $|\widetilde{\Psi}\rangle\langle\widetilde{\Psi}|$ to \leavevmode\phantomsection\label{nt:rhoRj}$\rho_{Rj} := \Tr_{\bar{j}}(|\Psi_{R\bar{j}j}\rangle\langle\Psi_{R\bar{j}j}|)$ (since $W_{\RR}^\dagger W_{\RR} = I_{\bar{j}}$) and sends $|\Phi^+_{RL}\otimes\eta_{E'j}\rangle\langle\Phi^+_{RL}\otimes\eta_{E'j}|$ to $\frac{I_R}{2} \otimes \zeta_j$, where $\zeta_j := \Tr_{E'}(|\eta\rangle\langle\eta|)$. Applying the data-processing inequality for Uhlmann fidelity first to $\Tr_{L E'}$ and then to the $Z_R$-dephasing channel $\mathcal{D}_R(\tau) := |0\rangle\langle 0|_R \tau |0\rangle\langle 0|_R + |1\rangle\langle 1|_R \tau |1\rangle\langle 1|_R$ gives
+\[
+F_e \le F\Bigl(\rho_{Rj},\, \frac{I_R}{2} \otimes \zeta_j\Bigr) \le F\Bigl(\mathcal{D}_R(\rho_{Rj}),\, \frac{I_R}{2} \otimes \zeta_j\Bigr) = \frac{1}{2} F(\rho_{j,0}, \zeta_j) + \frac{1}{2} F(\rho_{j,1}, \zeta_j),
+\]
+since $\mathcal{D}_R(\rho_{Rj}) = \frac{1}{2}|0\rangle\langle 0|_R \otimes \rho_{j,0} + \frac{1}{2}|1\rangle\langle 1|_R \otimes \rho_{j,1}$. By the triangle inequality, Fuchs--van de Graaf, and concavity of the decreasing function $x \mapsto \sqrt{1 - x^2}$ on $[0, 1]$,
+\[
+\frac{1}{2}\|\rho_{j,1} - \rho_{j,0}\|_1 \le \frac{1}{2}\|\rho_{j,1} - \zeta_j\|_1 + \frac{1}{2}\|\rho_{j,0} - \zeta_j\|_1 \le \sqrt{1 - F(\rho_{j,1}, \zeta_j)^2} + \sqrt{1 - F(\rho_{j,0}, \zeta_j)^2} \le 2\sqrt{1 - F_e^2}.
+\]
+Taking the infimum over all CPTP maps $\RR_j$ gives $\frac{1}{2}\|\rho_{j,1} - \rho_{j,0}\|_1 \le 2\varepsilon_j$. Substituting this bound into~\eqref{eq:charge_holder} yields $\Delta Q_{\mathrm{bulk}} \le 2\sum_{j=1}^n \Delta Q_j\,\varepsilon_j$, which immediately implies~\eqref{eq:covariant_floor}.
+\end{proof}
+
+As shown by Zhou, Liu, and Jiang~\cite{ZhouLiuJiang21} (and~\cite{FaistNezamiAlbertSaltonPastawskiHaydenPreskill20}), the exact constant $1/2$ in \cref{thm:petz_covariant}(ii) is attained by explicit $U(1)$-covariant two-Dicke-state codes; the corollary below gives a self-contained closed-form derivation including the exact next-order $O(n^{-3})$ coefficient.
+
+\begin{corollary}[Closed-form Dicke-code saturation and next-order coefficient~\cite{ZhouLiuJiang21}]\label{cor:dicke_sharp}
+Let $n \ge 4$ be an integer, let $\Delta Q \in \{2, \dots, n - 2\}$ with $n - \Delta Q$ even, set $k_0 := (n - \Delta Q)/2$ and $k_1 := (n + \Delta Q)/2$, and define the $U(1)$-covariant balanced Dicke code $|a_L\rangle = |D^n_{k_a}\rangle$ ($a \in \{0, 1\}$, equal superposition of all $\binom{n}{k_a}$ weight-$k_a$ bitstrings) with local charges $Q_j = |1\rangle\langle 1|_j$ ($\Delta Q_j = 1$, $\Delta Q_{\mathrm{bulk}} = \Delta Q$). Then under erasure of any single qubit $j \in \{1, \dots, n\}$, the exact optimal purified error is
+\begin{equation}\label{eq:dicke_exact}
+\varepsilon_{\mathrm{ent}}^{\mathrm{Dicke}}(n, \Delta Q) = \sqrt{\frac{1 - \sqrt{1 - (\Delta Q / n)^2}}{2}} = \frac{\Delta Q}{2n}\Bigl(1 + \frac{(\Delta Q)^2}{8n^2} + O(n^{-4})\Bigr),
+\end{equation}
+so $\lim_{n \to \infty} \varepsilon_{\mathrm{ent}}^{\mathrm{Dicke}}(n, \Delta Q) / \bigl(\Delta Q/(2n)\bigr) = 1$, proving that the constant $1/2$ in~\eqref{eq:covariant_floor} is sharp.
+\end{corollary}
+
+\begin{proof}
+Splitting off qubit $j$ from the symmetric Dicke state $|D^n_k\rangle$ yields the exact Schmidt decomposition (\leavevmode\phantomsection\label{nt:paS01}$p_a := k_a/n$ for $a \in \{0, 1\}$):
+\[
+|D^n_{k_a}\rangle = \sqrt{1 - p_a}\,|0\rangle_j |D^{n-1}_{k_a}\rangle_{\bar{j}} + \sqrt{p_a}\,|1\rangle_j |D^{n-1}_{k_a - 1}\rangle_{\bar{j}}.
+\]
+Because $k_1 - k_0 = \Delta Q \ge 2$, the four weights $k_0 - 1 < k_0 < k_1 - 1 < k_1$ are pairwise distinct, so the two $(n-1)$-qubit subspaces $\mathcal{S}_0 := \mathrm{span}\{|D^{n-1}_{k_0}\rangle, |D^{n-1}_{k_1}\rangle\}$ and $\mathcal{S}_1 := \mathrm{span}\{|D^{n-1}_{k_0 - 1}\rangle, |D^{n-1}_{k_1 - 1}\rangle\}$ are orthogonal. Hence after erasing qubit $j$, the joint state on $\HH_R \otimes \HH_{\bar{j}}$ is the exact block-orthogonal mixture
+\[
+\rho_{R\bar{j}} = |\phi^{(0)}\rangle\langle\phi^{(0)}| + |\phi^{(1)}\rangle\langle\phi^{(1)}|,
+\]
+with subnormalized orthogonal states $|\phi^{(0)}\rangle = \frac{1}{\sqrt{2}}(\sqrt{1-p_0}\,|0\rangle_R|D^{n-1}_{k_0}\rangle + \sqrt{1-p_1}\,|1\rangle_R|D^{n-1}_{k_1}\rangle)$ in $\HH_R \otimes \mathcal{S}_0$ and $|\phi^{(1)}\rangle = \frac{1}{\sqrt{2}}(\sqrt{p_0}\,|0\rangle_R|D^{n-1}_{k_0-1}\rangle + \sqrt{p_1}\,|1\rangle_R|D^{n-1}_{k_1-1}\rangle)$ in $\HH_R \otimes \mathcal{S}_1$. For any recovery channel $\RR_j$, linearity and monotonicity of overlap on each orthogonal block imply that $F_e(\RR_j \circ \EE_j)^2$ is maximized by the isometry mapping $|D^{n-1}_{k_a}\rangle \mapsto |a_L\rangle$ on $\mathcal{S}_0$ and $|D^{n-1}_{k_a-1}\rangle \mapsto |a_L\rangle$ on $\mathcal{S}_1$, giving
+\[
+F_e^2 = \Bigl(\frac{\sqrt{1 - p_0} + \sqrt{1 - p_1}}{2}\Bigr)^2 + \Bigl(\frac{\sqrt{p_0} + \sqrt{p_1}}{2}\Bigr)^2 = \frac{1 + \sqrt{(1 - p_0)(1 - p_1)} + \sqrt{p_0 p_1}}{2}.
+\]
+Substituting $p_0 = \frac{1}{2} - \frac{\Delta Q}{2n}$ and $p_1 = \frac{1}{2} + \frac{\Delta Q}{2n}$ gives $(1 - p_0)(1 - p_1) = p_0 p_1 = \frac{1}{4}(1 - (\Delta Q/n)^2)$, so $F_e^2 = \frac{1 + \sqrt{1 - (\Delta Q/n)^2}}{2}$ and $\varepsilon_{\mathrm{ent}}^{\mathrm{Dicke}} = \sqrt{1 - F_e^2}$ obeys~\eqref{eq:dicke_exact}. Expanding $\sqrt{1 - u} = 1 - \frac{1}{2}u - \frac{1}{8}u^2 + O(u^3)$ at $u = (\Delta Q/n)^2$ yields the $1 + (\Delta Q)^2/(8n^2)$ asymptotic factor.
+\end{proof}
+
+\Cref{fig:petz_recovery,fig:covariant_dicke,fig:tradeoff_map} verify \cref{thm:petz_covariant,cor:dicke_sharp} and map the global holographic QEC trade-off between exponential non-isometric accuracy, exponential Python's Lunch decoding complexity, and the algebraic $1/n$ covariant symmetry floor.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig12_twirled_petz_jlms_recovery.pdf}
+\caption{(a)~Exact twirled Petz recovery fidelity on the noisy $[[5,1,3]]_2$ holographic code with $2$-qubit erasure plus depolarizing noise versus the universal lower bound $\exp(-\delta_{\mathrm{JLMS}}/2)$ (\cref{thm:petz_covariant}(i)). (b)~Trace-distance recovery error bounded by $2\sqrt{1 - e^{-\delta_{\mathrm{JLMS}}}}$.}
+\label{fig:petz_recovery}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig13_covariant_eastin_knill_dicke.pdf}
+\caption{(a)~The Zhou--Liu--Jiang $U(1)$-covariant erasure floor $\Delta Q/(2n)$ (\cref{thm:petz_covariant}(ii), \cite{ZhouLiuJiang21}) versus exact balanced Dicke-code single-erasure error (\cref{cor:dicke_sharp}) for $\Delta Q \in \{2, 3, 4\}$. (b)~Ratio $\varepsilon_{\mathrm{ent}}^{\mathrm{Dicke}}/(\Delta Q/(2n)) = 1 + (\Delta Q)^2/(8n^2) + O(n^{-4})$ confirming saturation of the constant $1/2$ and the exact next-order coefficient.}
+\label{fig:covariant_dicke}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig14_holographic_qec_tradeoff_map.pdf}
+\caption{(a)~Decoding query contours $Q_{\mathrm{OAA}} \approx \frac{\pi}{4}e^{\Delta A_{\mathrm{PL}}/2}$ across black-hole horizon entropy $S_{\mathrm{bh}}$ and Python's Lunch area gap $\Delta A_{\mathrm{PL}}$. (b)~Contrast between the algebraic $U(1)$-covariant error floor $\Delta Q/(2n)$ ($\Delta Q = 1$), exponential non-isometric overlap accuracy $e^{-S_{\mathrm{bh}}/2}$, and exponential RTN subleading-cut suppression $e^{-\Delta A}$.}
+\label{fig:tradeoff_map}
+\end{figure}
+
+\section{Companion Numerical and 60-Digit Interval Verification}\label{sec:numerics}
+
+All five theorems, two lemmas, and three corollaries were cross-checked by a self-contained Python script (\texttt{code/\allowbreak verify\_\allowbreak and\_\allowbreak plot.py}) combining 60-digit ball arithmetic (\texttt{python-flint} ARB) with exact stabilizer, Haar, Jacobi, OAA, twirled Petz, and Dicke-code computations (total runtime $11.72\,$s, seed \texttt{2026122727}). \Cref{tab:verification} summarizes all principal diagnostics matching \texttt{data/\allowbreak verification\_\allowbreak summary.json}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} @{}}
+\toprule
+\textbf{Result} & \textbf{Verified Quantity} & \textbf{Measured Diagnostic} \\
+\midrule
+\cref{lem:perfect_push,thm:happy_rt_jlms} & $[[6,0,4]]_2$ $20$-bipartition max unitarity err & $0.00$ ($V^\dagger V$: $3.14 \times 10^{-16}$) \\
+\cref{thm:happy_rt_jlms} & $11$-qubit HaPPY RT+FLM / JLMS max err & $2.00 \times 10^{-15}$ / $1.69 \times 10^{-14}$ \\
+\cref{cor:gauss_bonnet_54} & $60$-digit ARB $v_1(20)$ & rel.\ err $6.32 \times 10^{-61}$ ($B_{24}/e_{24} = 0.577350$) \\
+\cref{thm:rtn_ising} & $2$-tensor RTN vs.\ $\Z_2$ Ising ($\chi = 2,\dots,12$) & max diff $6.73 \times 10^{-3}$ \\
+\cref{cor:catalan_mp} & $60$-digit ARB $I(k) = C_k$ ($k \le 5$), $\psi$ limit & max err $4.98 \times 10^{-60}$ / $1.56 \times 10^{-61}$ \\
+\cref{thm:noniso_beta} & $\mathrm{Beta}(16, 112)$ KS ($8000$ draws) / $\sigma_k(V)$ err & $\mathrm{KS} = 0.0053$ ($p = 0.976$) / $1.11 \times 10^{-15}$ \\
+\cref{lem:jacobi_pl} & $60$-digit ARB Jacobi norm / $\kappa(r=0.95)$ & err $2.80 \times 10^{-60}$ / $42.83$ vs.\ $58.98$ \\
+\cref{thm:pythons_lunch_complexity} & Direct OAA ($d_{\mathrm{post}} = 64$) vs.\ $\sin^2((2Q+1)\theta)$ & max err $7.88 \times 10^{-15}$ \\
+\cref{thm:petz_covariant}(i) & $60$-digit ARB $\int_{-25}^{25}\beta_0(t)\,dt$ / Petz margin & err $1.55 \times 10^{-34}$ / $\ge -7.77 \times 10^{-16}$ \\
+\cref{cor:dicke_sharp} & $60$-digit ARB Dicke ratio ($n=100$, $\Delta Q = 2$) & $1.0000500$ (asym.\ err $8.75 \times 10^{-11}$) \\
+\bottomrule
+\end{tabular}
+\caption{Summary of independent 60-digit ARB and finite-dimensional verification diagnostics.}
+\label{tab:verification}
+\end{table}
+
+\section{Open Problems}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{White-box circuit complexity lower bounds for gravitational Python's Lunches:} \Cref{thm:pythons_lunch_complexity}(ii) proves an unconditional $\Omega(e^{\Delta A_{\mathrm{PL}}/2})$ lower bound in the black-box oracle model. Establish an explicit conditional (e.g., via quantum-secure pseudorandom unitaries) or restricted-depth white-box gate lower bound for decoding post-selected local Hamiltonian evolutions with an interior bulge~\cite{BrownGharibyanPeningtonSusskind20,AkersEngelhardtHarlowPeningtonVardhan22}.
+\item \emph{Quenched-versus-annealed R\'enyi transitions on general hyperbolic random tensor networks:} \Cref{thm:rtn_ising} gives an exact finite-$\chi$ cut-gap error bound for annealed entropies $S_n^{\mathrm{ann}}$, whereas \cref{cor:catalan_mp} resolves the single-vertex degenerate cut. Derive sharp finite-$\chi$ quenched-to-annealed concentration rates across multi-cut phase transitions in hyperbolic graphs with bulk matter~\cite{HaydenNezamiQiThomasWalterYang16,AkersPenington21,AkersPenington22}.
+\item \emph{Non-Abelian and conformal symmetry floors for holographic codes:} Zhou, Liu, and Jiang~\cite{ZhouLiuJiang21} (reproved via Uhlmann--Stinespring in \cref{thm:petz_covariant}(ii) and \cref{cor:dicke_sharp}; see also~\cite{KubicaDD21}) established the exact constant $1/2$ for $U(1)$-covariant single-erasure codes. Determine the exact constant-sharp lower bound and achieving code family for non-Abelian compact Lie groups $G$ and for approximate Virasoro/conformal covariance on hyperbolic tensor networks~\cite{FaistNezamiAlbertSaltonPastawskiHaydenPreskill20,WoodsAlhambra20,KongLiu22}.
+\item \emph{State-specific versus universal Petz recovery in non-isometric interior codes:} Combine the Beta--Chernoff compression of \cref{thm:noniso_beta} with the universal twirled Petz channel of \cref{thm:petz_covariant}(i) to determine the sharpest trade-off between the Petz modular-flow integration cutoff, the number of compressed bulk states $|\mathcal{S}|$, and the non-isometric null-space overlap~\cite{CotlerHaydenPeningtonSaltonSwingleWalter19,AkersEngelhardtHarlowPeningtonVardhan22}.
+\end{enumerate}
+
+\clearpage
+\section*{Code and Data Availability}
+{\sloppy
+The self-contained 60-digit verification and fourteen-figure script (\texttt{code/\allowbreak verify\_\allowbreak and\_\allowbreak plot.py}), numerical diagnostic summary (\texttt{data/\allowbreak verification\_\allowbreak summary.json}), and live-verified bibliographic metadata (\texttt{data/\allowbreak verified\_\allowbreak refs.json}) are posted at \url{https://github.com/yspennstate/holographic-qec-non-isometric-pythons-lunch}, and a description of the Math Brain method is at \url{https://github.com/yspennstate/math-brain-public}. No external experimental datasets are used, and the proofs do not rely on numerical computation.
+\par}
+
+\vspace{-4pt}
+\section*{Acknowledgments}
+{\sloppy
+This research was carried out within the Math Brain program~\cite{MathBrainRepo,MathBrainPaper} and the Brain framework~\cite{BrainFramework}, a multi-agent research environment built and run with Claude, Codex, and Gemini agents, together with the public Math Brain Atlas (\url{https://yspennstate.github.io/math-brain/}).
+\par}
+
+\vspace{-4pt}
+\section*{Funding}
+{\emergencystretch=1em
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+\par}
+
+\vspace{-4pt}
+\section*{Declaration of Competing Interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\clearpage
+\section*{Declaration of Generative AI and AI-Assisted Technologies}
+This work was carried out within a program studying AI-assisted mathematical discovery and proof auditing using Math Brain~\cite{MathBrainRepo,MathBrainPaper} and the Brain framework~\cite{BrainFramework}. The author set the research direction, chose the project priorities, and oversaw the research workflow.
+
+A Gemini agent (Google, Antigravity, \texttt{gemini-4-\allowbreak neon-\allowbreak xhigh}, 27 December 2026) developed and drafted the proofs of \cref{lem:perfect_push,lem:jacobi_pl} and \cref{thm:happy_rt_jlms,thm:rtn_ising,thm:noniso_beta,thm:pythons_lunch_complexity,thm:petz_covariant} together with \cref{cor:gauss_bonnet_54,cor:catalan_mp,cor:dicke_sharp}, checked the $45$ external bibliographic records via live Crossref queries (alongside the $3$ Math Brain and Brain Framework references), implemented and ran the self-contained 60-digit interval-arithmetic and fourteen-figure verification script (\texttt{code/\allowbreak verify\_\allowbreak and\_\allowbreak plot.py}), and prepared the LaTeX manuscript and linked notation table. These proofs build on prior work of Bekenstein, Hawking, Wachter, Petz, Page, Laflamme, Miquel, Paz, Zurek, Bennett, DiVincenzo, Smolin, Wootters, Bernstein, Brassard, Vazirani, Knill, Maldacena, Cleve, Gottesman, Lo, H\o{}yer, Mosca, Tapp, Collins, \'Sniady, Ryu, Takayanagi, Hayden, Preskill, Kretschmann, Schlingemann, Werner, Eastin, Faulkner, Lewkowycz, Stanford, Susskind, Almheiri, Dong, Harlow, Engelhardt, Wall, Pastawski, Yoshida, Fawzi, Renner, Jafferis, Suh, Nezami, Qi, Thomas, Walter, Yang, Berta, Tomamichel, Sutter, Junge, Wilde, Winter, Marolf, Maxfield, Cotler, Salton, Swingle, Penington, Brown, Gharibyan, Faist, Albert, Woods, Alhambra, Kubica, Demkowicz-Dobrza\'nski, Akers, Shahbazi-Moghaddam, Zhou, Liu, Jiang, Kong, and Vardhan. Claude sessions (Anthropic, \texttt{claude-\allowbreak sonnet-5-6}, 27 December 2026) audited earlier drafts: they checked the proofs, code, figures, and prior literature, flagged the attribution of the $U(1)$-covariant erasure floor and Dicke saturation to Zhou, Liu, and Jiang (2021) and the Jacobi limit density to Wachter (1980), and tightened the finite-set wording after \cref{thm:noniso_beta} and the boundary-edge specification of $\partial_0 S$ in \cref{thm:rtn_ising}(ii). No interactive theorem prover was used, and no person checked the proofs line by line. The author takes full responsibility for every mathematical claim, every citation, any remaining error, and all decisions concerning dissemination.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{AkersEngelhardtHarlowPeningtonVardhan22} C.~Akers, N.~Engelhardt, D.~Harlow, G.~Penington, and S.~Vardhan, The black hole interior from non-isometric codes and complexity, \emph{J.\ High Energy Phys.} \textbf{2024} (2024), 155, doi:10.1007/JHEP06(2024)155.
+
+\bibitem{AkersPenington21} C.~Akers and G.~Penington, Leading order corrections to the quantum extremal surface prescription, \emph{J.\ High Energy Phys.} \textbf{2021} (2021), 62, doi:10.1007/JHEP04(2021)062.
+
+\bibitem{AkersPenington22} C.~Akers and G.~Penington, Quantum minimal surfaces from quantum error correction, \emph{SciPost Phys.} \textbf{12} (2022), 157, doi:10.21468/SciPostPhys.12.5.157.
+
+\bibitem{AlmheiriDongHarlow15} A.~Almheiri, X.~Dong, and D.~Harlow, Bulk locality and quantum error correction in AdS/CFT, \emph{J.\ High Energy Phys.} \textbf{2015} (2015), 163, doi:10.1007/JHEP04(2015)163.
+
+\bibitem{AlmheiriEngelhardtMarolfMaxfield19} A.~Almheiri, N.~Engelhardt, D.~Marolf, and H.~Maxfield, The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole, \emph{J.\ High Energy Phys.} \textbf{2019} (2019), 63, doi:10.1007/JHEP12(2019)063.
+
+\bibitem{Bekenstein73} J.~D.~Bekenstein, Black holes and entropy, \emph{Phys.\ Rev.\ D} \textbf{7} (1973), 2333--2346, doi:10.1103/PhysRevD.7.2333.
+
+\bibitem{BennettBernsteinBrassardVazirani97} C.~H.~Bennett, E.~Bernstein, G.~Brassard, and U.~Vazirani, Strengths and weaknesses of quantum computing, \emph{SIAM J.\ Comput.} \textbf{26} (1997), 1510--1523, doi:10.1137/S0097539796300933.
+
+\bibitem{BennettDiVincenzoSmolinWootters96} C.~H.~Bennett, D.~P.~DiVincenzo, J.~A.~Smolin, and W.~K.~Wootters, Mixed-state entanglement and quantum error correction, \emph{Phys.\ Rev.\ A} \textbf{54} (1996), 3824--3851, doi:10.1103/PhysRevA.54.3824.
+
+\bibitem{BertaFawziTomamichel16} M.~Berta, O.~Fawzi, and M.~Tomamichel, On variational expressions for quantum relative entropies, \emph{Lett.\ Math.\ Phys.} \textbf{107} (2017), 2239--2265, doi:10.1007/s11005-017-0990-7.
+
+\bibitem{BrassardHoyerMoscaTapp02} G.~Brassard, P.~H\o{}yer, M.~Mosca, and A.~Tapp, Quantum amplitude amplification and estimation, \emph{Contemp.\ Math.} \textbf{305} (2002), 53--74, doi:10.1090/conm/305/05215.
+
+\bibitem{BrownGharibyanPeningtonSusskind20} A.~R.~Brown, H.~Gharibyan, G.~Penington, and L.~Susskind, The Python's Lunch: geometric obstructions to decoding Hawking radiation, \emph{J.\ High Energy Phys.} \textbf{2020} (2020), 121, doi:10.1007/JHEP08(2020)121.
+
+\bibitem{CleveGottesmanLo99} R.~Cleve, D.~Gottesman, and H.-K.~Lo, How to share a quantum secret, \emph{Phys.\ Rev.\ Lett.} \textbf{83} (1999), 648--651, doi:10.1103/PhysRevLett.83.648.
+
+\bibitem{CollinsSniady06} B.~Collins and P.~\'Sniady, Integration with respect to the Haar measure on unitary, orthogonal and symplectic group, \emph{Commun.\ Math.\ Phys.} \textbf{264} (2006), 773--795, doi:10.1007/s00220-006-1554-3.
+
+\bibitem{CotlerHaydenPeningtonSaltonSwingleWalter19} J.~Cotler, P.~Hayden, G.~Penington, G.~Salton, B.~Swingle, and M.~Walter, Entanglement wedge reconstruction via universal recovery channels, \emph{Phys.\ Rev.\ X} \textbf{9} (2019), 031011, doi:10.1103/PhysRevX.9.031011.
+
+\bibitem{DongHarlowWall16} X.~Dong, D.~Harlow, and A.~C.~Wall, Reconstruction of bulk operators within the entanglement wedge in gauge-gravity duality, \emph{Phys.\ Rev.\ Lett.} \textbf{117} (2016), 021601, doi:10.1103/PhysRevLett.117.021601.
+
+\bibitem{EastinKnill09} B.~Eastin and E.~Knill, Restrictions on transversal encoded quantum gate sets, \emph{Phys.\ Rev.\ Lett.} \textbf{102} (2009), 110502, doi:10.1103/PhysRevLett.102.110502.
+
+\bibitem{EngelhardtPeningtonShahbaziMoghaddam22} N.~Engelhardt, G.~Penington, and A.~Shahbazi-Moghaddam, A world without pythons would be so simple, \emph{Class.\ Quantum Grav.} \textbf{38} (2021), 234001, doi:10.1088/1361-6382/ac2de5.
+
+\bibitem{EngelhardtWall15} N.~Engelhardt and A.~C.~Wall, Quantum extremal surfaces: holographic entanglement entropy beyond the classical regime, \emph{J.\ High Energy Phys.} \textbf{2015} (2015), 73, doi:10.1007/JHEP01(2015)073.
+
+\bibitem{FaistNezamiAlbertSaltonPastawskiHaydenPreskill20} P.~Faist, S.~Nezami, V.~V.~Albert, G.~Salton, F.~Pastawski, P.~Hayden, and J.~Preskill, Continuous symmetries and approximate quantum error correction, \emph{Phys.\ Rev.\ X} \textbf{10} (2020), 041018, doi:10.1103/PhysRevX.10.041018.
+
+\bibitem{FaulknerLewkowyczMaldacena13} T.~Faulkner, A.~Lewkowycz, and J.~Maldacena, Quantum corrections to holographic entanglement entropy, \emph{J.\ High Energy Phys.} \textbf{2013} (2013), 74, doi:10.1007/JHEP11(2013)074.
+
+\bibitem{FawziRenner15} O.~Fawzi and R.~Renner, Quantum conditional mutual information and approximate Markov chains, \emph{Commun.\ Math.\ Phys.} \textbf{340} (2015), 575--611, doi:10.1007/s00220-015-2466-x.
+
+\bibitem{Harlow17} D.~Harlow, The Ryu--Takayanagi formula from quantum error correction, \emph{Commun.\ Math.\ Phys.} \textbf{354} (2017), 865--912, doi:10.1007/s00220-017-2904-z.
+
+\bibitem{Hawking75} S.~W.~Hawking, Particle creation by black holes, \emph{Commun.\ Math.\ Phys.} \textbf{43} (1975), 199--220, doi:10.1007/BF02345020.
+
+\bibitem{HaydenNezamiQiThomasWalterYang16} P.~Hayden, S.~Nezami, X.-L.~Qi, N.~Thomas, M.~Walter, and Z.~Yang, Holographic duality from random tensor networks, \emph{J.\ High Energy Phys.} \textbf{2016} (2016), 9, doi:10.1007/JHEP11(2016)009.
+
+\bibitem{HaydenPreskill07} P.~Hayden and J.~Preskill, Black holes as mirrors: quantum information in random subsystems, \emph{J.\ High Energy Phys.} \textbf{2007} (2007), 120, doi:10.1088/1126-6708/2007/09/120.
+
+\bibitem{JafferisLewkowyczMaldacenaSuh16} D.~L.~Jafferis, A.~Lewkowycz, J.~Maldacena, and S.~J.~Suh, Relative entropy equals bulk relative entropy, \emph{J.\ High Energy Phys.} \textbf{2016} (2016), 4, doi:10.1007/JHEP06(2016)004.
+
+\bibitem{JungeRennerSutterWildeWinter18} M.~Junge, R.~Renner, D.~Sutter, M.~M.~Wilde, and A.~Winter, Universal recovery maps and approximate sufficiency of quantum relative entropy, \emph{Ann.\ Henri Poincar\'e} \textbf{19} (2018), 2955--2978, doi:10.1007/s00023-018-0716-0.
+
+\bibitem{KnillLaflamme97} E.~Knill and R.~Laflamme, Theory of quantum error-correcting codes, \emph{Phys.\ Rev.\ A} \textbf{55} (1997), 900--911, doi:10.1103/PhysRevA.55.900.
+
+\bibitem{KongLiu22} L.~Kong and Z.-W.~Liu, Near-optimal covariant quantum error-correcting codes from random unitaries with symmetries, \emph{PRX Quantum} \textbf{3} (2022), 020314, doi:10.1103/PRXQuantum.3.020314.
+
+\bibitem{KretschmannSchlingemannWerner08} D.~Kretschmann, D.~Schlingemann, and R.~F.~Werner, The information-disturbance tradeoff and the continuity of Stinespring's representation, \emph{IEEE Trans.\ Inf.\ Theory} \textbf{54} (2008), 1708--1717, doi:10.1109/TIT.2008.917696.
+
+\bibitem{KubicaDD21} A.~Kubica and R.~Demkowicz-Dobrza\'nski, Using quantum metrological bounds in quantum error correction: A simple proof of the approximate Eastin--Knill theorem, \emph{Phys.\ Rev.\ Lett.} \textbf{126} (2021), 150503, doi:10.1103/PhysRevLett.126.150503.
+
+\bibitem{LaflammeMiquelPazZurek96} R.~Laflamme, C.~Miquel, J.~P.~Paz, and W.~H.~Zurek, Perfect quantum error \mbox{correcting code}, \emph{Phys.\ Rev.\ Lett.} \textbf{77} (1996), 198--201, doi:10.1103/PhysRevLett.77.198.
+
+\bibitem{Maldacena98} J.~Maldacena, The large-$N$ limit of superconformal field theories and supergravity, \emph{Int.\ J.\ Theor.\ Phys.} \textbf{38} (1999), 1113--1133, doi:10.1023/A:1026654312961.
+
+\bibitem{Page93} D.~N.~Page, Average entropy of a subsystem, \emph{Phys.\ Rev.\ Lett.} \textbf{71} (1993), 1291--1294, doi:10.1103/PhysRevLett.71.1291.
+
+\bibitem{PastawskiYoshidaHarlowPreskill15} F.~Pastawski, B.~Yoshida, D.~Harlow, and J.~Preskill, Holographic quantum error-\mbox{correcting codes:} toy models for the bulk/boundary correspondence, \emph{J.\ High Energy Phys.} \textbf{2015} (2015), 149, doi:10.1007/JHEP06(2015)149.
+
+\bibitem{Penington20} G.~Penington, Entanglement wedge reconstruction and the information paradox, \emph{J.\ High Energy Phys.} \textbf{2020} (2020), 2, doi:10.1007/JHEP09(2020)002.
+
+\bibitem{Petz88} D.~Petz, Sufficiency of channels over von Neumann algebras, \emph{Q.\ J.\ Math.} \textbf{39} (1988), 97--108, doi:10.1093/qmath/39.1.97.
+
+\bibitem{RyuTakayanagi06} S.~Ryu and T.~Takayanagi, Holographic derivation of entanglement entropy from the anti--de Sitter space/conformal field theory correspondence, \emph{Phys.\ Rev.\ Lett.} \textbf{96} (2006), 181602, doi:10.1103/PhysRevLett.96.181602.
+
+\bibitem{StanfordSusskind14} D.~Stanford and L.~Susskind, Complexity and shock wave geometries, \emph{Phys.\ Rev.\ D} \textbf{90} (2014), 126007, doi:10.1103/PhysRevD.90.126007.
+
+\bibitem{Susskind16} L.~Susskind, Computational complexity and black hole horizons, \emph{Fortschr.\ Phys.} \textbf{64} (2016), 24--43, doi:10.1002/prop.201500092.
+
+\bibitem{Sutter18} D.~Sutter, \emph{Approximate Quantum Markov Chains}, SpringerBriefs in Mathematical Physics, Springer, Cham, 2018, pp.~75--100, doi:10.1007/978-3-319-78732-9\_5.
+
+\bibitem{Wachter80} K.~W.~Wachter, The limiting empirical measure of multiple discriminant ratios, \emph{Ann.\ Stat.} \textbf{8} (1980), 937--957, doi:10.1214/aos/1176345134.
+
+\bibitem{WoodsAlhambra20} M.~P.~Woods and \'A.~M.~Alhambra, Continuous groups of transversal gates for quantum error correcting codes from finite clock reference frames, \emph{Quantum} \textbf{4} (2020), 245, doi:10.22331/q-2020-03-23-245.
+
+\bibitem{YangHaydenQi16} Z.~Yang, P.~Hayden, and X.-L.~Qi, Bidirectional holographic codes and sub-AdS locality, \emph{J.\ High Energy Phys.} \textbf{2016} (2016), 175, doi:10.1007/JHEP01(2016)175.
+
+\bibitem{ZhouLiuJiang21} S.~Zhou, Z.-W.~Liu, and L.~Jiang, New perspectives on covariant quantum error correction, \emph{Quantum} \textbf{5} (2021), 521, doi:10.22331/q-2021-08-09-521.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: description of the method}, 2026, \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, November 2026, \url{https://doi.org/10.5281/zenodo.24156239}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework: description of the method}, 2026, \url{https://github.com/yspennstate/brain-framework-public}.
+
+\end{thebibliography}
+
+\clearpage
+\section*{Notation}
+{\normalsize
+\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} @{\hspace{10pt}} >{\raggedright\arraybackslash}p{0.41\textwidth} @{\hspace{12pt}} >{\raggedright\arraybackslash}p{0.11\textwidth} @{\hspace{12pt}} >{\raggedright\arraybackslash}p{0.16\textwidth} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Introduced} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Introduced} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$d$ & Local tensor-leg Hilbert-space dimension ($d \ge 2$) & \cref{sec:happy} & \hyperref[nt:dimd]{p.~\pageref*{nt:dimd}} \\[2.5pt]
+$m$ & Half the leg count of a $2m$-leg perfect tensor & \cref{sec:happy} & \hyperref[nt:dimd]{p.~\pageref*{nt:dimd}} \\[2.5pt]
+$|T\rangle$ & Normalized $2m$-party perfect tensor state & \cref{sec:happy} & \hyperref[eq:perfect_def]{Eq.~(\ref*{eq:perfect_def})} \\[2.5pt]
+$M_S$ & Reshaped bipartition matrix of $|T\rangle$ for $|S| \le m$ & \cref{sec:happy} & \hyperref[eq:perfect_def]{Eq.~(\ref*{eq:perfect_def})} \\[2.5pt]
+$T_6$ & Exact $6$-qubit $[[6,0,4]]_2$ perfect tensor & \cref{sec:happy} & \hyperref[nt:dimd]{p.~\pageref*{nt:dimd}} \\[2.5pt]
+$\NN$ & Planar perfect-tensor network $(V_{\NN}, E_{\NN})$ & \cref{sec:happy} & \hyperref[nt:network]{p.~\pageref*{nt:network}} \\[2.5pt]
+$\partial\NN$ & Open boundary leg set of $\NN$ & \cref{sec:happy} & \hyperref[nt:network]{p.~\pageref*{nt:network}} \\[2.5pt]
+$V$ & Isometric bulk-to-boundary tensor-network map (Section~\ref*{sec:happy}) & \cref{sec:happy} & \hyperref[nt:Vhappy]{p.~\pageref*{nt:Vhappy}} \\[2.5pt]
+$V$ & Haar post-selected non-isometric interior map (Section~\ref*{sec:noniso}) & \cref{sec:noniso} & \hyperref[eq:noniso_V]{Eq.~(\ref*{eq:noniso_V})} \\[2.5pt]
+$V$ & $U(1)$-covariant bulk-to-boundary isometry (Section~\ref*{sec:petz_covariant}) & \cref{sec:petz_covariant} & \hyperref[thm:petz_covariant]{Thm.~\ref*{thm:petz_covariant}} \\[2.5pt]
+$\HH_{\mathrm{bulk}}$ & Bulk logical Hilbert space & \cref{sec:happy} & \hyperref[nt:Vhappy]{p.~\pageref*{nt:Vhappy}} \\[2.5pt]
+$\HH_{\partial\NN}$ & Boundary physical Hilbert space of $\NN$ & \cref{sec:happy} & \hyperref[nt:Vhappy]{p.~\pageref*{nt:Vhappy}} \\[2.5pt]
+$A$ & Boundary subregion of $\partial\NN$ or $\partial G$ & \cref{sec:happy} & \hyperref[nt:bdyA]{p.~\pageref*{nt:bdyA}} \\[2.5pt]
+$\bar{A}$ & Complement boundary region $\partial\NN \setminus A$ & \cref{sec:happy} & \hyperref[nt:bdyA]{p.~\pageref*{nt:bdyA}} \\[2.5pt]
+$\mathcal{W}(A)$ & Greedy entanglement wedge of boundary region $A$ & \cref{sec:happy} & \hyperref[nt:wedge]{p.~\pageref*{nt:wedge}} \\[2.5pt]
+$\gamma_A$ & Greedy geodesic edge cut of boundary region $A$ & \cref{sec:happy} & \hyperref[nt:wedge]{p.~\pageref*{nt:wedge}} \\[2.5pt]
+$a$ & Bulk vertex subset $\mathcal{W}(A)$ in entanglement wedge & \cref{sec:happy} & \hyperref[lem:perfect_push]{Lem.~\ref*{lem:perfect_push}} \\[2.5pt]
+$\bar{a}$ & Complementary bulk vertex subset $\mathcal{W}(\bar{A})$ & \cref{sec:happy} & \hyperref[lem:perfect_push]{Lem.~\ref*{lem:perfect_push}} \\[2.5pt]
+$\HH_a$ & Entanglement-wedge bulk Hilbert space $\bigotimes_{x \in a}\HH_{\mathrm{bulk},x}$ & \cref{sec:happy} & \hyperref[nt:Hspaces]{p.~\pageref*{nt:Hspaces}} \\[2.5pt]
+$\HH_{\bar{a}}$ & Complementary bulk Hilbert space $\bigotimes_{x \in \bar{a}}\HH_{\mathrm{bulk},x}$ & \cref{sec:happy} & \hyperref[nt:Hspaces]{p.~\pageref*{nt:Hspaces}} \\[2.5pt]
+$\HH_{\gamma_A}$ & Cut-bond Hilbert space $(\C^d)^{\otimes |\gamma_A|}$ & \cref{sec:happy} & \hyperref[nt:Hspaces]{p.~\pageref*{nt:Hspaces}} \\[2.5pt]
+$W_A$ & Exact greedy pushing isometry $\HH_a \otimes \HH_{\gamma_A} \to \HH_A$ & \cref{sec:happy} & \hyperref[nt:WA]{p.~\pageref*{nt:WA}} \\[2.5pt]
+$W_{\bar{A}}$ & Complementary pushing isometry $\HH_{\bar{a}} \otimes \HH_{\gamma_A} \to \HH_{\bar{A}}$ & \cref{sec:happy} & \hyperref[nt:WA]{p.~\pageref*{nt:WA}} \\[2.5pt]
+$|\chi_\gamma\rangle$ & Maximally entangled $|\gamma_A|$-bond cut state & \cref{sec:happy} & \hyperref[eq:harlow_decomp]{Eq.~(\ref*{eq:harlow_decomp})} \\[2.5pt]
+$\rho_A$ & Boundary reduced density matrix on $A$ (Section~\ref*{sec:happy}) & \cref{sec:happy} & \hyperref[nt:rhoA]{p.~\pageref*{nt:rhoA}} \\[2.5pt]
+$\sigma_A$ & Boundary reference density matrix on $A$ (Section~\ref*{sec:happy}) & \cref{sec:happy} & \hyperref[nt:rhoA]{p.~\pageref*{nt:rhoA}} \\[2.5pt]
+$\rho_a$ & Bulk entanglement-wedge reduced density matrix & \cref{sec:happy} & \hyperref[nt:rhoA]{p.~\pageref*{nt:rhoA}} \\[2.5pt]
+$\sigma_a$ & Bulk entanglement-wedge reference density matrix (Section~\ref*{sec:happy}) & \cref{sec:happy} & \hyperref[nt:rhoA]{p.~\pageref*{nt:rhoA}} \\[2.5pt]
+$S_\alpha(\rho)$ & Order-$\alpha$ R\'enyi entropy of state $\rho$ & \cref{sec:happy} & \hyperref[nt:Salp]{p.~\pageref*{nt:Salp}} \\[2.5pt]
+$S_1(\rho)$ & Von Neumann entropy $-\Tr(\rho\ln\rho)$ & \cref{sec:happy} & \hyperref[nt:Salp]{p.~\pageref*{nt:Salp}} \\[2.5pt]
+$S_\infty(\rho)$ & Min-entropy $-\ln\|\rho\|_\infty$ & \cref{sec:happy} & \hyperref[nt:Salp]{p.~\pageref*{nt:Salp}} \\[2.5pt]
+$D(\rho\|\sigma)$ & Quantum relative entropy $\Tr(\rho(\ln\rho - \ln\sigma))$ & \cref{sec:happy} & \hyperref[eq:jlms_exact]{Eq.~(\ref*{eq:jlms_exact})} \\[2.5pt]
+$O_a$ & Bulk operator supported on entanglement wedge $a$ & \cref{sec:happy} & \hyperref[thm:happy_rt_jlms]{Thm.~\ref*{thm:happy_rt_jlms}} \\[2.5pt]
+$O_A$ & Reconstructed boundary operator on $\HH_A$ & \cref{sec:happy} & \hyperref[thm:happy_rt_jlms]{Thm.~\ref*{thm:happy_rt_jlms}} \\[2.5pt]
+$B$ & Number of pentagonal faces (bulk qubits) in $\{5,4\}$ patch $P$ & \cref{sec:happy} & \hyperref[nt:Bpatch]{p.~\pageref*{nt:Bpatch}} \\[2.5pt]
+$e$ & Boundary cycle length (open boundary legs) of $\{5,4\}$ patch & \cref{sec:happy} & \hyperref[nt:Bpatch]{p.~\pageref*{nt:Bpatch}} \\[2.5pt]
+$v_k$ & Boundary vertices of $P$ incident to $k \in \{1,2,3\}$ faces & \cref{sec:happy} & \hyperref[nt:Bpatch]{p.~\pageref*{nt:Bpatch}} \\[2.5pt]
+$M_{\{5,4\}}$ & Unimodular vertex-complete $\{5,4\}$ inflation matrix & \cref{sec:happy} & \hyperref[eq:inflation_matrix]{Eq.~(\ref*{eq:inflation_matrix})} \\[2.5pt]
+$\lambda_\pm$ & Eigenvalues $2 \pm \sqrt{3}$ of $M_{\{5,4\}}$ & \cref{sec:happy} & \hyperref[cor:gauss_bonnet_54]{Cor.~\ref*{cor:gauss_bonnet_54}} \\[2.5pt]
+$B_r$ & Bulk face count of depth-$r$ vertex-complete patch $P_r$ & \cref{sec:happy} & \hyperref[eq:exact_rate_sqrt3]{Eq.~(\ref*{eq:exact_rate_sqrt3})} \\[2.5pt]
+$e_r$ & Boundary leg count of depth-$r$ vertex-complete patch $P_r$ & \cref{sec:happy} & \hyperref[eq:exact_rate_sqrt3]{Eq.~(\ref*{eq:exact_rate_sqrt3})} \\[2.5pt]
+$G$ & Connected RTN graph $(V_G, E_G)$ & \cref{sec:rtn} & \hyperref[nt:graphG]{p.~\pageref*{nt:graphG}} \\[2.5pt]
+$\chi$ & Base bond dimension parameter ($\chi > 1$) & \cref{sec:rtn} & \hyperref[nt:graphG]{p.~\pageref*{nt:graphG}} \\[2.5pt]
+$\chi_e$ & Edge bond dimension $\chi^{w_e}$ & \cref{sec:rtn} & \hyperref[nt:graphG]{p.~\pageref*{nt:graphG}} \\[2.5pt]
+$w_e$ & Positive edge weight in $\chi_e = \chi^{w_e}$ & \cref{sec:rtn} & \hyperref[nt:graphG]{p.~\pageref*{nt:graphG}} \\[2.5pt]
+$|V_x\rangle$ & Independent Haar-random pure tensor at vertex $x \in V_G$ & \cref{sec:rtn} & \hyperref[nt:graphG]{p.~\pageref*{nt:graphG}} \\[2.5pt]
+$D_x$ & Total Hilbert-space dimension $\prod_{e \ni x} \chi_e$ at vertex $x$ & \cref{sec:rtn} & \hyperref[nt:graphG]{p.~\pageref*{nt:graphG}} \\[2.5pt]
+$\tilde{\rho}_A$ & Unnormalized RTN reduced operator on boundary region $A$ & \cref{sec:rtn} & \hyperref[nt:rhotilde]{p.~\pageref*{nt:rhotilde}} \\[2.5pt]
+$\rho_A$ & Normalized RTN reduced density matrix $\tilde{\rho}_A/\Tr(\tilde{\rho}_A)$ (Section~\ref*{sec:rtn}) & \cref{sec:rtn} & \hyperref[nt:rhotilde]{p.~\pageref*{nt:rhotilde}} \\[2.5pt]
+$S_n$ & Symmetric group on $n$ replicas & \cref{sec:rtn} & \hyperref[nt:taun]{p.~\pageref*{nt:taun}} \\[2.5pt]
+$S_n^{\mathrm{ann}}$ & Annealed $n$-th R\'enyi entropy of $\tilde{\rho}_A$ & \cref{sec:rtn} & \hyperref[eq:Sann_def]{Eq.~(\ref*{eq:Sann_def})} \\[2.5pt]
+$\tau_n$ & Cyclic $n$-shift permutation in $S_n$ & \cref{sec:rtn} & \hyperref[nt:taun]{p.~\pageref*{nt:taun}} \\[2.5pt]
+$e_{\mathrm{id}}$ & Identity permutation in $S_n$ & \cref{sec:rtn} & \hyperref[nt:taun]{p.~\pageref*{nt:taun}} \\[2.5pt]
+$\Cay(g,h)$ & Cayley transposition distance $n - \#\mathrm{cycles}(g^{-1}h)$ & \cref{sec:rtn} & \hyperref[nt:taun]{p.~\pageref*{nt:taun}} \\[2.5pt]
+$\ZZ_n(A)$ & Exact $S_n$-spin Ising partition function for region $A$ & \cref{sec:rtn} & \hyperref[eq:rtn_ising_exact]{Eq.~(\ref*{eq:rtn_ising_exact})} \\[2.5pt]
+$W(\partial S)$ & Cut weight separating vertex set $S$ from $V_G \setminus S$ & \cref{sec:rtn} & \hyperref[nt:Wcut]{p.~\pageref*{nt:Wcut}} \\[2.5pt]
+$W_{\min}$ & Unique minimal cut weight $W(\partial V_A)$ & \cref{sec:rtn} & \hyperref[nt:Wcut]{p.~\pageref*{nt:Wcut}} \\[2.5pt]
+$\Delta_{\mathrm{cut}}$ & Minimal cut gap separating $\partial V_A$ from subleading cuts & \cref{sec:rtn} & \hyperref[nt:Dcut]{p.~\pageref*{nt:Dcut}} \\[2.5pt]
+$W_{\mathrm{isol}}$ & Minimal cut weight isolating a nonempty bulk subset from $\partial G$ & \cref{sec:rtn} & \hyperref[nt:Dcut]{p.~\pageref*{nt:Dcut}} \\[2.5pt]
+$C(D_x,n)$ & Rising factorial $D_x(D_x+1)\cdots(D_x+n-1)$ & \cref{sec:rtn} & \hyperref[nt:CDn]{p.~\pageref*{nt:CDn}} \\[2.5pt]
+$E_{\mathrm{Ising}}$ & Classical $S_n$ Ising configuration energy & \cref{sec:rtn} & \hyperref[nt:Eising]{p.~\pageref*{nt:Eising}} \\[2.5pt]
+$c(g)$ & Cayley distance level function $\Cay(g, e_{\mathrm{id}})$ & \cref{sec:rtn} & \hyperref[nt:clev]{p.~\pageref*{nt:clev}} \\[2.5pt]
+$C_t$ & Bulk level set $\{x \in V_G : c(g_x) \ge t\}$ & \cref{sec:rtn} & \hyperref[nt:clev]{p.~\pageref*{nt:clev}} \\[2.5pt]
+$U_\tau$ & Vertex subset $\{x \in V_A : g_x = \tau_n\}$ in Case~2 & \cref{sec:rtn} & \hyperref[nt:Utau]{p.~\pageref*{nt:Utau}} \\[2.5pt]
+$S_0$ & Non-identity spin support in $\ZZ_n(\varnothing)$ & \cref{sec:rtn} & \hyperref[nt:S0rtn]{p.~\pageref*{nt:S0rtn}} \\[2.5pt]
+$d_{\min}$ & Smaller bipartite boundary dimension & \cref{sec:rtn} & \hyperref[nt:rMP]{p.~\pageref*{nt:rMP}} \\[2.5pt]
+$d_{\max}$ & Larger bipartite boundary dimension & \cref{sec:rtn} & \hyperref[nt:rMP]{p.~\pageref*{nt:rMP}} \\[2.5pt]
+$r$ & Bipartite aspect ratio $d_{\min}/d_{\max} \in (0,1]$ (Section~\ref*{sec:rtn}) & \cref{sec:rtn} & \hyperref[nt:rMP]{p.~\pageref*{nt:rMP}} \\[2.5pt]
+$\rho_{\mathrm{MP}}(x)$ & Quarter-circle Marchenko--Pastur density on $(0,4]$ & \cref{sec:rtn} & \hyperref[nt:rhoMP]{p.~\pageref*{nt:rhoMP}} \\[2.5pt]
+$I(\alpha)$ & Exact $\alpha$-th Marchenko--Pastur moment integral & \cref{sec:rtn} & \hyperref[eq:catalan_renyi]{Eq.~(\ref*{eq:catalan_renyi})} \\[2.5pt]
+$C_k$ & $k$-th Catalan number $(2k)!/(k!(k+1)!)$ & \cref{sec:rtn} & \hyperref[cor:catalan_mp]{Cor.~\ref*{cor:catalan_mp}} \\[2.5pt]
+$d_{\mathrm{eff}}$ & Effective bulk interior dimension $d_{\mathrm{bh}} d_P$ & \cref{sec:noniso} & \hyperref[nt:deff]{p.~\pageref*{nt:deff}} \\[2.5pt]
+$d_{\mathrm{bh}}$ & Black-hole Hilbert-space dimension $\exp(S_{\mathrm{bh}})$ & \cref{sec:noniso} & \hyperref[nt:deff]{p.~\pageref*{nt:deff}} \\[2.5pt]
+$d_P$ & Post-selection ancilla dimension $d_P \ge 2$ & \cref{sec:noniso} & \hyperref[nt:deff]{p.~\pageref*{nt:deff}} \\[2.5pt]
+$S_{\mathrm{bh}}$ & Bekenstein--Hawking black-hole entropy $\ln d_{\mathrm{bh}}$ & \cref{sec:noniso} & \hyperref[nt:deff]{p.~\pageref*{nt:deff}} \\[2.5pt]
+$q_P$ & Post-selection probability $1/d_P = d_{\mathrm{bh}}/d_{\mathrm{eff}}$ & \cref{sec:noniso} & \hyperref[nt:qP]{p.~\pageref*{nt:qP}} \\[2.5pt]
+$\DKL(a\|b)$ & Binary Kullback--Leibler divergence & \cref{sec:noniso} & \hyperref[nt:qP]{p.~\pageref*{nt:qP}} \\[2.5pt]
+$Y$ & Rescaled squared norm $\|V|\psi\rangle\|^2/d_P \sim \mathrm{Beta}(d_{\mathrm{bh}}, d_{\mathrm{eff}} - d_{\mathrm{bh}})$ & \cref{sec:noniso} & \hyperref[nt:Ynorm]{p.~\pageref*{nt:Ynorm}} \\[2.5pt]
+$\mathcal{S}$ & Finite set of unit bulk states in $\HH_{\mathrm{eff}}$ & \cref{sec:noniso} & \hyperref[eq:jl_compression]{Eq.~(\ref*{eq:jl_compression})} \\[2.5pt]
+$G_j$ & Independent unit-rate exponential variate $|Z_j|^2/2$ & \cref{sec:noniso} & \hyperref[nt:Gnoniso]{p.~\pageref*{nt:Gnoniso}} \\[2.5pt]
+$X_1$ & Gamma sum of first $d_{\mathrm{bh}}$ exponential variates $G_j$ & \cref{sec:noniso} & \hyperref[nt:Gnoniso]{p.~\pageref*{nt:Gnoniso}} \\[2.5pt]
+$X_2$ & Gamma sum of remaining $d_{\mathrm{eff}} - d_{\mathrm{bh}}$ exponential variates & \cref{sec:noniso} & \hyperref[nt:Gnoniso]{p.~\pageref*{nt:Gnoniso}} \\[2.5pt]
+$u_k$ & Polarization combination $|\phi\rangle + i^k|\psi\rangle$ ($k = 0,1,2,3$) & \cref{sec:noniso} & \hyperref[nt:ukpol]{p.~\pageref*{nt:ukpol}} \\[2.5pt]
+$A_{\min}$ & Minimal QES throat area of Python's Lunch & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$A_{\mathrm{bulge}}$ & Maximal interior bulge area of Python's Lunch & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$A_{\mathrm{app}}$ & Locally minimal appetizer surface area & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$\Delta A_{\mathrm{PL}}$ & Python's Lunch area gap $A_{\mathrm{bulge}} - A_{\mathrm{app}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:dAPL]{p.~\pageref*{nt:dAPL}} \\[2.5pt]
+$d_{\mathrm{in}}$ & Lunch input dimension $\exp(A_{\min} + S_{\mathrm{bulk}})$ & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$d_{\mathrm{app}}$ & Appetizer Hilbert-space dimension $\exp(A_{\mathrm{app}})$ & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$d_{\mathrm{bulge}}$ & Bulge Hilbert-space dimension $\exp(A_{\mathrm{bulge}})$ & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$d_{\mathrm{post}}$ & Bulge-to-appetizer post-selection factor $\exp(\Delta A_{\mathrm{PL}})$ & \cref{sec:pythons_lunch} & \hyperref[nt:PLareas]{p.~\pageref*{nt:PLareas}} \\[2.5pt]
+$V_{\mathrm{PL}}$ & Rescaled Python's Lunch map $\sqrt{d_{\mathrm{post}}}\,T$ & \cref{sec:pythons_lunch} & \hyperref[eq:VPL_def]{Eq.~(\ref*{eq:VPL_def})} \\[2.5pt]
+$T$ & Haar bulge truncation $(\langle 0|_P \otimes I_{d_{\mathrm{app}}}) U W_{\mathrm{in}}$ & \cref{sec:pythons_lunch} & \hyperref[eq:VPL_def]{Eq.~(\ref*{eq:VPL_def})} \\[2.5pt]
+$p_{\mathrm{PL}}$ & Input-to-bulge dimension ratio $d_{\mathrm{in}}/d_{\mathrm{bulge}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:pqPL]{p.~\pageref*{nt:pqPL}} \\[2.5pt]
+$q_{\mathrm{PL}}$ & Appetizer-to-bulge dimension ratio $d_{\mathrm{app}}/d_{\mathrm{bulge}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:pqPL]{p.~\pageref*{nt:pqPL}} \\[2.5pt]
+$r_{\mathrm{PL}}$ & Lunch fill fraction $d_{\mathrm{in}}/d_{\mathrm{app}} = p_{\mathrm{PL}}/q_{\mathrm{PL}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:pqPL]{p.~\pageref*{nt:pqPL}} \\[2.5pt]
+$x_j$ & Squared Jacobi singular value $\sigma_j(T)^2 = q_{\mathrm{PL}}\sigma_j(V_{\mathrm{PL}})^2$ & \cref{sec:pythons_lunch} & \hyperref[lem:jacobi_pl]{Lem.~\ref*{lem:jacobi_pl}} \\[2.5pt]
+$x_\pm$ & Squared Jacobi support edges $q_{\mathrm{PL}}\sigma_\pm^2$ & \cref{sec:pythons_lunch} & \hyperref[nt:xpm]{p.~\pageref*{nt:xpm}} \\[2.5pt]
+$\sigma_\pm$ & Upper and lower Jacobi singular-value edges of $V_{\mathrm{PL}}$ & \cref{sec:pythons_lunch} & \hyperref[eq:jacobi_density]{Eq.~(\ref*{eq:jacobi_density})} \\[2.5pt]
+$\rho_{\mathrm{PL}}$ & Asymptotic Jacobi singular-value density on $(\sigma_-, \sigma_+)$ & \cref{sec:pythons_lunch} & \hyperref[eq:jacobi_density]{Eq.~(\ref*{eq:jacobi_density})} \\[2.5pt]
+$\kappa_{\mathrm{asym}}$ & Asymptotic condition number $\sigma_+/\sigma_-$ of $V_{\mathrm{PL}}$ & \cref{sec:pythons_lunch} & \hyperref[eq:kappa_blowup]{Eq.~(\ref*{eq:kappa_blowup})} \\[2.5pt]
+$P_{\mathrm{target}}$ & Target post-selection projector $|0\rangle\langle 0|_P \otimes I_{d_{\mathrm{app}}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:Ptarg]{p.~\pageref*{nt:Ptarg}} \\[2.5pt]
+$P_{\mathrm{in}}$ & Input subspace projector $W_{\mathrm{in}} W_{\mathrm{in}}^\dagger$ on $\HH_{\mathrm{bulge}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:Ptarg]{p.~\pageref*{nt:Ptarg}} \\[2.5pt]
+$G_{\mathrm{OAA}}$ & Oblivious Amplitude Amplification iterate unitary & \cref{sec:pythons_lunch} & \hyperref[nt:GOAA]{p.~\pageref*{nt:GOAA}} \\[2.5pt]
+$Q_{\mathrm{OAA}}$ & Optimal OAA query count $\lfloor \frac{\pi}{4}\exp(\Delta A_{\mathrm{PL}}/2) \rfloor$ & \cref{sec:pythons_lunch} & \hyperref[eq:oaa_fidelity]{Eq.~(\ref*{eq:oaa_fidelity})} \\[2.5pt]
+$\mathcal{P}_j$ & Invariant two-dimensional OAA plane $\mathrm{span}\{|u_j\rangle, |u_j^\perp\rangle\}$ & \cref{sec:pythons_lunch} & \hyperref[nt:PjR12]{p.~\pageref*{nt:PjR12}} \\[2.5pt]
+$R_1$ & Target-subspace reflection $I - 2P_{\mathrm{target}}$ & \cref{sec:pythons_lunch} & \hyperref[nt:PjR12]{p.~\pageref*{nt:PjR12}} \\[2.5pt]
+$R_2$ & Encoded-input reflection $2 U P_{\mathrm{in}} U^\dagger - I$ & \cref{sec:pythons_lunch} & \hyperref[nt:PjR12]{p.~\pageref*{nt:PjR12}} \\[2.5pt]
+$\mathcal{M}_y$ & Candidate $d_{\mathrm{app}}$-dimensional preimage subspace in BBBV bound & \cref{sec:pythons_lunch} & \hyperref[thm:pythons_lunch_complexity]{Thm.~\ref*{thm:pythons_lunch_complexity}} \\[2.5pt]
+$O_y$ & Subspace phase-reflection oracle $I - 2\Pi_{\mathcal{M}_y}$ & \cref{sec:pythons_lunch} & \hyperref[thm:pythons_lunch_complexity]{Thm.~\ref*{thm:pythons_lunch_complexity}} \\[2.5pt]
+$O_{\mathrm{ref}}$ & Identity reference oracle $I$ in the BBBV hybrid bound & \cref{sec:pythons_lunch} & \hyperref[nt:Oref]{p.~\pageref*{nt:Oref}} \\[2.5pt]
+$\NN_{\mathrm{w}}$ & Noisy bulk-to-boundary entanglement-wedge channel & \cref{sec:petz_covariant} & \hyperref[nt:Nchan]{p.~\pageref*{nt:Nchan}} \\[2.5pt]
+$\sigma_a$ & Full-rank bulk reference state for twirled Petz map (Section~\ref*{sec:petz_covariant}) & \cref{sec:petz_covariant} & \hyperref[nt:Nchan]{p.~\pageref*{nt:Nchan}} \\[2.5pt]
+$\sigma_A$ & Channel output reference state $\NN_{\mathrm{w}}(\sigma_a)$ (Section~\ref*{sec:petz_covariant}) & \cref{sec:petz_covariant} & \hyperref[nt:Nchan]{p.~\pageref*{nt:Nchan}} \\[2.5pt]
+$\RR_{\mathrm{Petz}}$ & Universal twirled Petz recovery channel & \cref{sec:petz_covariant} & \hyperref[eq:twirled_petz]{Eq.~(\ref*{eq:twirled_petz})} \\[2.5pt]
+$\beta_0(t)$ & Universal Petz probability kernel $\frac{\pi}{2(\cosh(\pi t)+1)}$ & \cref{sec:petz_covariant} & \hyperref[eq:twirled_petz]{Eq.~(\ref*{eq:twirled_petz})} \\[2.5pt]
+$\delta_{\mathrm{JLMS}}$ & JLMS relative-entropy deficit $D(\rho_a\|\sigma_a) - D(\NN_{\mathrm{w}}(\rho_a)\|\NN_{\mathrm{w}}(\sigma_a))$ & \cref{sec:petz_covariant} & \hyperref[nt:dJLMS]{p.~\pageref*{nt:dJLMS}} \\[2.5pt]
+$F(\rho,\sigma)$ & Uhlmann fidelity $\|\sqrt{\rho}\sqrt{\sigma}\|_1$ & \cref{sec:petz_covariant} & \hyperref[eq:eps_ent_def]{Eq.~(\ref*{eq:eps_ent_def})} \\[2.5pt]
+$\EE_j$ & Single-site boundary erasure channel $\Tr_j(V\cdot V^\dagger)$ & \cref{sec:petz_covariant} & \hyperref[eq:eps_ent_def]{Eq.~(\ref*{eq:eps_ent_def})} \\[2.5pt]
+$\varepsilon_j$ & Optimal single-site erasure entanglement purified error & \cref{sec:petz_covariant} & \hyperref[eq:eps_ent_def]{Eq.~(\ref*{eq:eps_ent_def})} \\[2.5pt]
+$n$ & Number of physical boundary sites in covariant code (Section~\ref*{sec:petz_covariant}) & \cref{sec:petz_covariant} & \hyperref[thm:petz_covariant]{Thm.~\ref*{thm:petz_covariant}} \\[2.5pt]
+$Q_{\mathrm{bulk}}$ & Bulk $U(1)$ charge generator & \cref{sec:petz_covariant} & \hyperref[thm:petz_covariant]{Thm.~\ref*{thm:petz_covariant}} \\[2.5pt]
+$Q_j$ & Local $U(1)$ charge generator on boundary site $j$ & \cref{sec:petz_covariant} & \hyperref[thm:petz_covariant]{Thm.~\ref*{thm:petz_covariant}} \\[2.5pt]
+$\Delta Q_{\mathrm{bulk}}$ & Logical bulk charge spread $q_{\max} - q_{\min}$ & \cref{sec:petz_covariant} & \hyperref[nt:DQbulk]{p.~\pageref*{nt:DQbulk}} \\[2.5pt]
+$\Delta Q_j$ & Local charge spectral spread $\lambda_{\max}(Q_j) - \lambda_{\min}(Q_j)$ & \cref{sec:petz_covariant} & \hyperref[nt:DQbulk]{p.~\pageref*{nt:DQbulk}} \\[2.5pt]
+$c_j$ & Midpoint spectral shift of local charge $Q_j$ & \cref{sec:petz_covariant} & \hyperref[nt:cjQt]{p.~\pageref*{nt:cjQt}} \\[2.5pt]
+$\widetilde{Q}_j$ & Centered local charge $Q_j - c_j I_j$ with norm $\Delta Q_j / 2$ & \cref{sec:petz_covariant} & \hyperref[nt:cjQt]{p.~\pageref*{nt:cjQt}} \\[2.5pt]
+$\rho_{j,a}$ & Single-site marginal of logical code state $|a_L\rangle$ & \cref{sec:petz_covariant} & \hyperref[nt:cjQt]{p.~\pageref*{nt:cjQt}} \\[2.5pt]
+$\rho_{Rj}$ & Joint reference--erased-site state $\Tr_{\bar{j}}(|\Psi_{R\bar{j}j}\rangle\langle\Psi_{R\bar{j}j}|)$ & \cref{sec:petz_covariant} & \hyperref[nt:rhoRj]{p.~\pageref*{nt:rhoRj}} \\[2.5pt]
+$\zeta_j$ & Uhlmann-partner erased-site state $\Tr_{E'}(|\eta\rangle\langle\eta|)$ & \cref{sec:petz_covariant} & \hyperref[nt:rhoRj]{p.~\pageref*{nt:rhoRj}} \\[2.5pt]
+$\mathcal{D}_R$ & Reference $Z_R$-dephasing channel on $\HH_R$ & \cref{sec:petz_covariant} & \hyperref[nt:rhoRj]{p.~\pageref*{nt:rhoRj}} \\[2.5pt]
+$k_0$ & Lower balanced Dicke Hamming weight $(n - \Delta Q)/2$ & \cref{sec:petz_covariant} & \hyperref[cor:dicke_sharp]{Cor.~\ref*{cor:dicke_sharp}} \\[2.5pt]
+$k_1$ & Upper balanced Dicke Hamming weight $(n + \Delta Q)/2$ & \cref{sec:petz_covariant} & \hyperref[cor:dicke_sharp]{Cor.~\ref*{cor:dicke_sharp}} \\[2.5pt]
+$p_a$ & Dicke single-qubit excitation probability $k_a / n$ ($a \in \{0,1\}$) & \cref{sec:petz_covariant} & \hyperref[nt:paS01]{p.~\pageref*{nt:paS01}} \\[2.5pt]
+$\mathcal{S}_0$ & Orthogonal $(n-1)$-qubit erasure subspace for erased qubit $|0\rangle$ & \cref{sec:petz_covariant} & \hyperref[nt:paS01]{p.~\pageref*{nt:paS01}} \\[2.5pt]
+$\mathcal{S}_1$ & Orthogonal $(n-1)$-qubit erasure subspace for erased qubit $|1\rangle$ & \cref{sec:petz_covariant} & \hyperref[nt:paS01]{p.~\pageref*{nt:paS01}} \\[2.5pt]
+$|D^n_k\rangle$ & Symmetric $n$-qubit weight-$k$ Dicke state & \cref{sec:petz_covariant} & \hyperref[cor:dicke_sharp]{Cor.~\ref*{cor:dicke_sharp}} \\[2.5pt]
+$\varepsilon_{\mathrm{ent}}^{\mathrm{Dicke}}$ & Exact single-erasure purified error of balanced Dicke code & \cref{sec:petz_covariant} & \hyperref[eq:dicke_exact]{Eq.~(\ref*{eq:dicke_exact})} \\
+\end{longtable}
+}
+
+\end{document}

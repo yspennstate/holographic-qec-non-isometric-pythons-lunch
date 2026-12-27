@@ -1,0 +1,664 @@
+{
+  "AkersEngelhardtHarlowPeningtonVardhan22": {
+    "title": "The black hole interior from non-isometric codes and complexity",
+    "authors": [
+      "Chris Akers",
+      "Netta Engelhardt",
+      "Daniel Harlow",
+      "Geoff Penington",
+      "Shreya Vardhan"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2024",
+    "page": "",
+    "article": "155",
+    "year": 2024,
+    "doi": "10.1007/jhep06(2024)155",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "AkersPenington21": {
+    "title": "Leading order corrections to the quantum extremal surface prescription",
+    "authors": [
+      "Chris Akers",
+      "Geoff Penington"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2021",
+    "page": "",
+    "article": "62",
+    "year": 2021,
+    "doi": "10.1007/jhep04(2021)062",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "AkersPenington22": {
+    "title": "Quantum minimal surfaces from quantum error correction",
+    "authors": [
+      "Chris Akers",
+      "Geoff Penington"
+    ],
+    "journal": "SciPost Physics",
+    "volume": "12",
+    "page": "",
+    "article": "157",
+    "year": 2022,
+    "doi": "10.21468/scipostphys.12.5.157",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "AlmheiriDongHarlow15": {
+    "title": "Bulk locality and quantum error correction in AdS/CFT",
+    "authors": [
+      "Ahmed Almheiri",
+      "Xi Dong",
+      "Daniel Harlow"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2015",
+    "page": "",
+    "article": "163",
+    "year": 2015,
+    "doi": "10.1007/jhep04(2015)163",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "AlmheiriEngelhardtMarolfMaxfield19": {
+    "title": "The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole",
+    "authors": [
+      "Ahmed Almheiri",
+      "Netta Engelhardt",
+      "Donald Marolf",
+      "Henry Maxfield"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2019",
+    "page": "",
+    "article": "63",
+    "year": 2019,
+    "doi": "10.1007/jhep12(2019)063",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Bekenstein73": {
+    "title": "Black Holes and Entropy",
+    "authors": [
+      "Jacob D. Bekenstein"
+    ],
+    "journal": "Physical Review D",
+    "volume": "7",
+    "page": "2333-2346",
+    "article": "",
+    "year": 1973,
+    "doi": "10.1103/physrevd.7.2333",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "BennettBernsteinBrassardVazirani97": {
+    "title": "Strengths and Weaknesses of Quantum Computing",
+    "authors": [
+      "Charles H. Bennett",
+      "Ethan Bernstein",
+      "Gilles Brassard",
+      "Umesh Vazirani"
+    ],
+    "journal": "SIAM Journal on Computing",
+    "volume": "26",
+    "page": "1510-1523",
+    "article": "",
+    "year": 1997,
+    "doi": "10.1137/s0097539796300933",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "BennettDiVincenzoSmolinWootters96": {
+    "title": "Mixed-state entanglement and quantum error correction",
+    "authors": [
+      "Charles H. Bennett",
+      "David P. DiVincenzo",
+      "John A. Smolin",
+      "William K. Wootters"
+    ],
+    "journal": "Physical Review A",
+    "volume": "54",
+    "page": "3824-3851",
+    "article": "",
+    "year": 1996,
+    "doi": "10.1103/physreva.54.3824",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "BertaFawziTomamichel16": {
+    "title": "On variational expressions for quantum relative entropies",
+    "authors": [
+      "Mario Berta",
+      "Omar Fawzi",
+      "Marco Tomamichel"
+    ],
+    "journal": "Letters in Mathematical Physics",
+    "volume": "107",
+    "page": "2239-2265",
+    "article": "",
+    "year": 2017,
+    "doi": "10.1007/s11005-017-0990-7",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "BrassardHoyerMoscaTapp02": {
+    "title": "Quantum amplitude amplification and estimation",
+    "authors": [
+      "Gilles Brassard",
+      "Peter H\u00f8yer",
+      "Michele Mosca",
+      "Alain Tapp"
+    ],
+    "journal": "Contemporary Mathematics",
+    "volume": "",
+    "page": "53-74",
+    "article": "",
+    "year": 2002,
+    "doi": "10.1090/conm/305/05215",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "BrownGharibyanPeningtonSusskind20": {
+    "title": "The Python\u2019s Lunch: geometric obstructions to decoding Hawking radiation",
+    "authors": [
+      "Adam R. Brown",
+      "Hrant Gharibyan",
+      "Geoff Penington",
+      "Leonard Susskind"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2020",
+    "page": "",
+    "article": "121",
+    "year": 2020,
+    "doi": "10.1007/jhep08(2020)121",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "CleveGottesmanLo99": {
+    "title": "How to Share a Quantum Secret",
+    "authors": [
+      "Richard Cleve",
+      "Daniel Gottesman",
+      "Hoi-Kwong Lo"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "83",
+    "page": "648-651",
+    "article": "",
+    "year": 1999,
+    "doi": "10.1103/physrevlett.83.648",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "CollinsSniady06": {
+    "title": "Integration with Respect to the Haar Measure on Unitary, Orthogonal and Symplectic Group",
+    "authors": [
+      "Beno\u00eet Collins",
+      "Piotr \u015aniady"
+    ],
+    "journal": "Communications in Mathematical Physics",
+    "volume": "264",
+    "page": "773-795",
+    "article": "",
+    "year": 2006,
+    "doi": "10.1007/s00220-006-1554-3",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "CotlerHaydenPeningtonSaltonSwingleWalter19": {
+    "title": "Entanglement Wedge Reconstruction via Universal Recovery Channels",
+    "authors": [
+      "Jordan Cotler",
+      "Patrick Hayden",
+      "Geoffrey Penington",
+      "Grant Salton",
+      "Brian Swingle",
+      "Michael Walter"
+    ],
+    "journal": "Physical Review X",
+    "volume": "9",
+    "page": "",
+    "article": "031011",
+    "year": 2019,
+    "doi": "10.1103/physrevx.9.031011",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "DongHarlowWall16": {
+    "title": "Reconstruction of Bulk Operators within the Entanglement Wedge in Gauge-Gravity Duality",
+    "authors": [
+      "Xi Dong",
+      "Daniel Harlow",
+      "Aron C. Wall"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "117",
+    "page": "",
+    "article": "021601",
+    "year": 2016,
+    "doi": "10.1103/physrevlett.117.021601",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "EastinKnill09": {
+    "title": "Restrictions on Transversal Encoded Quantum Gate Sets",
+    "authors": [
+      "Bryan Eastin",
+      "Emanuel Knill"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "102",
+    "page": "",
+    "article": "110502",
+    "year": 2009,
+    "doi": "10.1103/physrevlett.102.110502",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "EngelhardtPeningtonShahbaziMoghaddam22": {
+    "title": "A world without pythons would be so simple",
+    "authors": [
+      "Netta Engelhardt",
+      "Geoff Penington",
+      "Arvin Shahbazi-Moghaddam"
+    ],
+    "journal": "Classical and Quantum Gravity",
+    "volume": "38",
+    "page": "234001",
+    "article": "",
+    "year": 2021,
+    "doi": "10.1088/1361-6382/ac2de5",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "EngelhardtWall15": {
+    "title": "Quantum extremal surfaces: holographic entanglement entropy beyond the classical regime",
+    "authors": [
+      "Netta Engelhardt",
+      "Aron C. Wall"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2015",
+    "page": "",
+    "article": "73",
+    "year": 2015,
+    "doi": "10.1007/jhep01(2015)073",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "FaistNezamiAlbertSaltonPastawskiHaydenPreskill20": {
+    "title": "Continuous Symmetries and Approximate Quantum Error Correction",
+    "authors": [
+      "Philippe Faist",
+      "Sepehr Nezami",
+      "Victor V. Albert",
+      "Grant Salton",
+      "Fernando Pastawski",
+      "Patrick Hayden",
+      "John Preskill"
+    ],
+    "journal": "Physical Review X",
+    "volume": "10",
+    "page": "",
+    "article": "041018",
+    "year": 2020,
+    "doi": "10.1103/physrevx.10.041018",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "FaulknerLewkowyczMaldacena13": {
+    "title": "Quantum corrections to holographic entanglement entropy",
+    "authors": [
+      "Thomas Faulkner",
+      "Aitor Lewkowycz",
+      "Juan Maldacena"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2013",
+    "page": "",
+    "article": "74",
+    "year": 2013,
+    "doi": "10.1007/jhep11(2013)074",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "FawziRenner15": {
+    "title": "Quantum Conditional Mutual Information and Approximate Markov Chains",
+    "authors": [
+      "Omar Fawzi",
+      "Renato Renner"
+    ],
+    "journal": "Communications in Mathematical Physics",
+    "volume": "340",
+    "page": "575-611",
+    "article": "",
+    "year": 2015,
+    "doi": "10.1007/s00220-015-2466-x",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Harlow17": {
+    "title": "The Ryu\u2013Takayanagi Formula from Quantum Error Correction",
+    "authors": [
+      "Daniel Harlow"
+    ],
+    "journal": "Communications in Mathematical Physics",
+    "volume": "354",
+    "page": "865-912",
+    "article": "",
+    "year": 2017,
+    "doi": "10.1007/s00220-017-2904-z",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Hawking75": {
+    "title": "Particle creation by black holes",
+    "authors": [
+      "S. W. Hawking"
+    ],
+    "journal": "Communications In Mathematical Physics",
+    "volume": "43",
+    "page": "199-220",
+    "article": "",
+    "year": 1975,
+    "doi": "10.1007/bf02345020",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "HaydenNezamiQiThomasWalterYang16": {
+    "title": "Holographic duality from random tensor networks",
+    "authors": [
+      "Patrick Hayden",
+      "Sepehr Nezami",
+      "Xiao-Liang Qi",
+      "Nathaniel Thomas",
+      "Michael Walter",
+      "Zhao Yang"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2016",
+    "page": "",
+    "article": "9",
+    "year": 2016,
+    "doi": "10.1007/jhep11(2016)009",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "HaydenPreskill07": {
+    "title": "Black holes as mirrors: quantum information in random subsystems",
+    "authors": [
+      "Patrick Hayden",
+      "John Preskill"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2007",
+    "page": "120-120",
+    "article": "",
+    "year": 2007,
+    "doi": "10.1088/1126-6708/2007/09/120",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "JafferisLewkowyczMaldacenaSuh16": {
+    "title": "Relative entropy equals bulk relative entropy",
+    "authors": [
+      "Daniel L. Jafferis",
+      "Aitor Lewkowycz",
+      "Juan Maldacena",
+      "S. Josephine Suh"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2016",
+    "page": "",
+    "article": "4",
+    "year": 2016,
+    "doi": "10.1007/jhep06(2016)004",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "JungeRennerSutterWildeWinter18": {
+    "title": "Universal Recovery Maps and Approximate Sufficiency of Quantum Relative Entropy",
+    "authors": [
+      "Marius Junge",
+      "Renato Renner",
+      "David Sutter",
+      "Mark M. Wilde",
+      "Andreas Winter"
+    ],
+    "journal": "Annales Henri Poincar\u00e9",
+    "volume": "19",
+    "page": "2955-2978",
+    "article": "",
+    "year": 2018,
+    "doi": "10.1007/s00023-018-0716-0",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "KnillLaflamme97": {
+    "title": "Theory of quantum error-correcting codes",
+    "authors": [
+      "Emanuel Knill",
+      "Raymond Laflamme"
+    ],
+    "journal": "Physical Review A",
+    "volume": "55",
+    "page": "900-911",
+    "article": "",
+    "year": 1997,
+    "doi": "10.1103/physreva.55.900",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "KongLiu22": {
+    "title": "Near-Optimal Covariant Quantum Error-Correcting Codes from Random Unitaries with Symmetries",
+    "authors": [
+      "Linghang Kong",
+      "Zi-Wen Liu"
+    ],
+    "journal": "PRX Quantum",
+    "volume": "3",
+    "page": "",
+    "article": "020314",
+    "year": 2022,
+    "doi": "10.1103/prxquantum.3.020314",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "KretschmannSchlingemannWerner08": {
+    "title": "The Information-Disturbance Tradeoff and the Continuity of Stinespring's Representation",
+    "authors": [
+      "Dennis Kretschmann",
+      "Dirk Schlingemann",
+      "Reinhard F. Werner"
+    ],
+    "journal": "IEEE Transactions on Information Theory",
+    "volume": "54",
+    "page": "1708-1717",
+    "article": "",
+    "year": 2008,
+    "doi": "10.1109/tit.2008.917696",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "LaflammeMiquelPazZurek96": {
+    "title": "Perfect Quantum Error Correcting Code",
+    "authors": [
+      "Raymond Laflamme",
+      "Cesar Miquel",
+      "Juan Pablo Paz",
+      "Wojciech Hubert Zurek"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "77",
+    "page": "198-201",
+    "article": "",
+    "year": 1996,
+    "doi": "10.1103/physrevlett.77.198",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Maldacena98": {
+    "title": "The Large-N Limit of Superconformal Field Theories and Supergravity",
+    "authors": [
+      "Juan Maldacena"
+    ],
+    "journal": "International Journal of Theoretical Physics",
+    "volume": "38",
+    "page": "1113-1133",
+    "article": "",
+    "year": 1999,
+    "doi": "10.1023/a:1026654312961",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Page93": {
+    "title": "Average entropy of a subsystem",
+    "authors": [
+      "Don N. Page"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "71",
+    "page": "1291-1294",
+    "article": "",
+    "year": 1993,
+    "doi": "10.1103/physrevlett.71.1291",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "PastawskiYoshidaHarlowPreskill15": {
+    "title": "Holographic quantum error-correcting codes: toy models for the bulk/boundary correspondence",
+    "authors": [
+      "Fernando Pastawski",
+      "Beni Yoshida",
+      "Daniel Harlow",
+      "John Preskill"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2015",
+    "page": "",
+    "article": "149",
+    "year": 2015,
+    "doi": "10.1007/jhep06(2015)149",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Penington20": {
+    "title": "Entanglement wedge reconstruction and the information paradox",
+    "authors": [
+      "Geoffrey Penington"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2020",
+    "page": "",
+    "article": "2",
+    "year": 2020,
+    "doi": "10.1007/jhep09(2020)002",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Petz88": {
+    "title": "SUFFICIENCY OF CHANNELS OVER VON NEUMANN ALGEBRAS",
+    "authors": [
+      "D\u00c9NES PETZ"
+    ],
+    "journal": "The Quarterly Journal of Mathematics",
+    "volume": "39",
+    "page": "97-108",
+    "article": "",
+    "year": 1988,
+    "doi": "10.1093/qmath/39.1.97",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "RyuTakayanagi06": {
+    "title": "Holographic Derivation of Entanglement Entropy from the anti\u2013de Sitter Space/Conformal Field Theory Correspondence",
+    "authors": [
+      "Shinsei Ryu",
+      "Tadashi Takayanagi"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "96",
+    "page": "",
+    "article": "181602",
+    "year": 2006,
+    "doi": "10.1103/physrevlett.96.181602",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "StanfordSusskind14": {
+    "title": "Complexity and shock wave geometries",
+    "authors": [
+      "Douglas Stanford",
+      "Leonard Susskind"
+    ],
+    "journal": "Physical Review D",
+    "volume": "90",
+    "page": "",
+    "article": "126007",
+    "year": 2014,
+    "doi": "10.1103/physrevd.90.126007",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Susskind16": {
+    "title": "Computational complexity and black hole horizons",
+    "authors": [
+      "Leonard Susskind"
+    ],
+    "journal": "Fortschritte der Physik",
+    "volume": "64",
+    "page": "24-43",
+    "article": "",
+    "year": 2016,
+    "doi": "10.1002/prop.201500092",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "Sutter18": {
+    "title": "Approximate Quantum Markov Chains",
+    "authors": [
+      "David Sutter"
+    ],
+    "journal": "SpringerBriefs in Mathematical Physics",
+    "volume": "",
+    "page": "75-100",
+    "article": "",
+    "year": 2018,
+    "doi": "10.1007/978-3-319-78732-9_5",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "WoodsAlhambra20": {
+    "title": "Continuous groups of transversal gates for quantum error correcting codes from finite clock reference frames",
+    "authors": [
+      "Mischa P. Woods",
+      "\u00c1lvaro M. Alhambra"
+    ],
+    "journal": "Quantum",
+    "volume": "4",
+    "page": "245",
+    "article": "245",
+    "year": 2020,
+    "doi": "10.22331/q-2020-03-23-245",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "YangHaydenQi16": {
+    "title": "Bidirectional holographic codes and sub-AdS locality",
+    "authors": [
+      "Zhao Yang",
+      "Patrick Hayden",
+      "Xiao-Liang Qi"
+    ],
+    "journal": "Journal of High Energy Physics",
+    "volume": "2016",
+    "page": "",
+    "article": "175",
+    "year": 2016,
+    "doi": "10.1007/jhep01(2016)175",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "ZhouLiuJiang21": {
+    "title": "New perspectives on covariant quantum error correction",
+    "authors": [
+      "Sisi Zhou",
+      "Zi-Wen Liu",
+      "Liang Jiang"
+    ],
+    "journal": "Quantum",
+    "volume": "5",
+    "page": "521",
+    "article": "521",
+    "year": 2021,
+    "doi": "10.22331/q-2021-08-09-521",
+    "verified_via": "Crossref API live 2026-12-27"
+  },
+  "KubicaDD21": {
+    "title": "Using Quantum Metrological Bounds in Quantum Error Correction: A Simple Proof of the Approximate Eastin-Knill Theorem",
+    "authors": [
+      "Aleksander Kubica",
+      "Rafa\u0142 Demkowicz-Dobrza\u0144ski"
+    ],
+    "journal": "Physical Review Letters",
+    "volume": "126",
+    "article": "150503",
+    "year": 2021,
+    "doi": "10.1103/physrevlett.126.150503",
+    "verified_via": "Crossref API exact DOI live 2026-12-27"
+  },
+  "Wachter80": {
+    "title": "The Limiting Empirical Measure of Multiple Discriminant Ratios",
+    "authors": [
+      "Kenneth W. Wachter"
+    ],
+    "journal": "The Annals of Statistics",
+    "volume": "8",
+    "page": "937-957",
+    "year": 1980,
+    "doi": "10.1214/aos/1176345134",
+    "verified_via": "Crossref API live 2026-12-27"
+  }
+}
